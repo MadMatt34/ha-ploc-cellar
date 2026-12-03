@@ -79,8 +79,8 @@ Installation and setup are performed entirely through the Home Assistant graphic
 
 1. Enter the email address and password of your [PLOC](https://www.ploc.co/) account.\
    [<picture>
-      <img src='docs/screenshots/install.fr.png' alt='Installation' style="max-height: 250px; margin: auto;" />
-   </picture>](docs/screenshots/install.fr.png)\
+      <img src='docs/screenshots/install.png' alt='Installation' style="max-height: 250px; margin: auto;" />
+   </picture>](docs/screenshots/install.png) \
    The [PLOC](https://www.ploc.co/) account is then authenticated, Home Assistant is identified in [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), and the initial read-only synchronization starts.
 
 > [!NOTE]
@@ -108,8 +108,11 @@ You can change the settings at any time:
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
 2. Click the **CONFIGURE** button *(gear icon)*.
 3. Adjust the settings as needed:
-    - **Synchronization interval:** from 1 to 24 hours; 6 hours by default.
-    - **PLOUD response language:** Automatic, Français or English. Automatic selects French in French-speaking countries and English elsewhere; if no country is configured, Home Assistant's general language is used as a fallback. A manual selection takes precedence until you switch back to Automatic.
+   - **Synchronization interval:** from 1 to 24 hours; 6 hours by default.
+   - **PLOUD response language:** Automatic, Français or English. Automatic selects French in French-speaking countries and English elsewhere; if no country is configured, Home Assistant's general language is used as a fallback. A manual selection takes precedence until you switch back to Automatic.\
+   [<picture>
+      <img src='docs/screenshots/options.png' alt='Options' style="max-height: 150px; margin: auto;" />
+   </picture>](docs/screenshots/options.png)
 
 ---
 
