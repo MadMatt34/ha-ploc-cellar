@@ -153,7 +153,7 @@ action: ploc_cellar.get_inventory
 data:
   config_entry_id: 0123456789ABCDEFGHIJKLMNO
   search: bordeaux
-  color: red
+  color: rouge
 ```
 
 The response returns global totals and diagnostics, racks and positions, wines matching the search, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` and `last_sync`.
