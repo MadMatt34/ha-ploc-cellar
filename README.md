@@ -79,8 +79,8 @@ Installation and setup are performed entirely through the Home Assistant graphic
 
 1. Enter the email address and password of your [PLOC](https://www.ploc.co/) account.\
    [<picture>
-      <img src='docs/screenshots/install.en.png' alt='Installation' style="max-height: 250px; margin: auto;" />
-   </picture>](docs/screenshots/install.en.png)\
+      <img src='docs/screenshots/install.fr.png' alt='Installation' style="max-height: 250px; margin: auto;" />
+   </picture>](docs/screenshots/install.fr.png)\
    The [PLOC](https://www.ploc.co/) account is then authenticated, Home Assistant is identified in [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), and the initial read-only synchronization starts.
 
 > [!NOTE]
@@ -123,8 +123,8 @@ Each config entry creates a separate **Ploc Cellar** device containing buttons, 
 - The **differential synchronization** button applies changes since the last successful synchronization.
 
 [<picture>
-   <img src='docs/screenshots/buttons.en.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
-</picture>](docs/screenshots/buttons.en.png)
+   <img src='docs/screenshots/buttons.fr.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
+</picture>](docs/screenshots/buttons.fr.png)
 
 > [!NOTE]
 > The inventory remains available until the new synchronization has been validated and saved.
@@ -138,7 +138,7 @@ The sensors cover bottles physically stored in the cellar, reconstructed stock, 
 
 | Statistics | Diagnostics |
 | :--: | :--: |
-| ![Wine details](docs/screenshots/sensors.en.png) | ![Wine details](docs/screenshots/diagnostics.en.png) |
+| ![Wine details](docs/screenshots/sensors.fr.png) | ![Wine details](docs/screenshots/diagnostics.fr.png) |
 
 > [!NOTE]
 > The last synchronization sensor retains its timestamp after a failure and sets its `stale` attribute to `true`; a successful synchronization resets it to `false`.
