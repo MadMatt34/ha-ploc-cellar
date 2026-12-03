@@ -1,280 +1,268 @@
-# Ploc Cellar
+# Ploc Cellar - Intégration pour Home Assistant
 
-Intégration personnalisée Home Assistant permettant de consulter une cave PLOC en **lecture seule**, synchronisée par PLOUD.
+![HA Monitoring for Home Assistant](docs/banner.png)
 
-[English version](README.md)
-
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10.4%2B-blue)](https://www.home-assistant.io/)
-[![HACS](https://img.shields.io/badge/HACS-Dépôt%20personnalisé-blue)](https://www.hacs.xyz/docs/faq/custom_repositories/)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-blue.svg)](https://www.home-assistant.io/)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Default-blue)](https://github.com/hacs/default)
+[![Licence : MIT](https://img.shields.io/badge/Licence-MIT-green.svg)](LICENSE)\
+[![Latest Release](https://img.shields.io/github/v/release/MadMatt34/ha-ploc-cellar?color=green)](https://github.com/MadMatt34/ha-ploc-cellar/releases)
 [![Validation](https://github.com/MadMatt34/ha-ploc-cellar/actions/workflows/validate.yaml/badge.svg)](https://github.com/MadMatt34/ha-ploc-cellar/actions/workflows/validate.yaml)
-[![Licence : MIT](https://img.shields.io/badge/Licence-MIT-green.svg)](LICENSE)
+![Installs](https://img.shields.io/badge/dynamic/json?label=Installations&color=41BDF5&cacheSeconds=15600&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.ha_ploc_cellar.total)
 
-![Ploc Cellar](https://raw.githubusercontent.com/MadMatt34/ha-ploc-cellar/main/custom_components/ploc_cellar/brand/logo.png)
+[❗ README in ENGLISH 🇬🇧 ❗](README.md)
 
-## 📚 Navigation
+Intégration personnalisée Home Assistant permettant de consulter une cave [PLOC](https://www.ploc.co/) en **lecture seule**, synchronisée par [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).\
+❤️🍷
 
-- [Backend/frontend compatibility matrix and release policy](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/COMPATIBILITY_AND_RELEASES.md)
+> [!IMPORTANT]
+> L'affichage dans le tableau de bord Home Assistant (Frontend Lovelace) est disponible dans un dépôt séparé [Ploc Cellar frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend).
 
-- [Prérequis](#prérequis)
-- [Fonctionnalités](#fonctionnalités)
-- [Données des accords mets et vins](#données-des-accords-mets-et-vins)
-- [Installation et première configuration](#installation-et-première-configuration)
-- [Options de synchronisation](#options-de-synchronisation)
-- [Entités](#entités)
-- [Actions et réponse d'inventaire](#actions)
-- [Événement et notification de synchronisation](#événement-et-notification-de-synchronisation)
-- [Stockage et confidentialité](#stockage-et-confidentialité)
-- [Validation](#validation)
-- [Cartes Lovelace](#cartes-lovelace)
-- [Dépannage](#dépannage)
-- [Désinstallation](#désinstallation)
-- [Licence et avertissement](#licence-et-avertissement)
+---
 
+## ⚡ Fonctionnalités principales
+
+- [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) reste le référentiel ; l'**intégration fonctionne en lecture seule** et n'envoie aucune modification de cave. Toute opération de création et de gestion de cave est à réaliser depuis l'application [PLOC](https://www.ploc.co/).
+
+- **Plusieurs comptes** [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) sont acceptés et sont indépendants les uns des autres.
+
+- A la suite du premier import complet, les **synchronisations sont incrémentales**.
+
+- **Quatorze capteurs** d'inventaire, de casiers et de diagnostic.
+
+- **Deux boutons** sur l'appareil Ploc Cellar permettent la synchronisation différentielle ou complète à la demande.
+
+- **Inventaire détaillé** accessible à la demande avec l'action `ploc_cellar.get_inventory`.
+
+- Le stock effectif est reconstitué à partir des mouvements et des bouteilles physiquement placées. Les **diagnostics** distinguent stock non localisé, solde de mouvements négatif et excédent physique. Un stock non localisé ne prouve pas qu'une bouteille a été retirée sans mouvement de sortie déclaré ; à contrôler dans l'application [PLOC](https://www.ploc.co/).
+
+- Les données sont stockées dans un **stockage local persistant**.
+
+- Les **photos** sont téléchargées depuis les fiches [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) référencées, mises en cache localement et servies via un accès Home Assistant authentifié. Les fiches modifiées invalident le cache ; les fiches supprimées ou non référencées entrainent un nettoyage des images associées.
+
+---
 
 ## 📋 Prérequis
 
-- Home Assistant 2026.10.4 ou version ultérieure.
-- Python 3.14.2 ou version ultérieure, conformément aux prérequis de Home Assistant 2026.10.4.
+- [x] Home Assistant 2026.10.4 ou version ultérieure.
+- [x] Python 3.14.2 ou version ultérieure, conformément aux prérequis de Home Assistant 2026.10.4.
+- [x] Compte créé dans [PLOC](https://www.ploc.co/)
+- [x] Cave créée et gérée depuis l'application [PLOC](https://www.ploc.co/)
+- [x] Cave synchronisée avec [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser)
 
-## ⚡ Fonctionnalités
+<!-- ha-marketplace:exclude-start -->
+---
 
-- PLOUD reste la source de vérité.
-- Synchronisation incrémentale en lecture seule via `POST https://ploud.ploc.co/v1/sync/exec`, avec `Objects={}`.
-- Le premier chargement utilise la valeur d'initialisation validée `LastSyncTime=1`. Les synchronisations suivantes utilisent le curseur client en millisecondes Unix.
-- Modèle local persistant : les références `Wine` reçues de PLOUD, les casiers et leurs emplacements. La valeur brute `Wine.bo` est conservée à titre informatif. Le stock effectif est reconstitué avec les mouvements `Orders` et les bouteilles physiquement placées (`RackItems`) selon la formule `max(0, solde des mouvements, bouteilles en cave)`. Les diagnostics distinguent le stock non localisé (`unlocated_bottles`), les soldes de mouvements négatifs (`negative_movement_bottles`) et les excédents physiques (`physical_surplus_bottles`). Un stock non localisé signifie que le solde issu des mouvements dépasse les bouteilles affectées à des emplacements ; cela ne prouve pas qu'une bouteille a été retirée sans mouvement de sortie déclaré. Les données PLOUD ne sont jamais modifiées. Les caractéristiques, dont le domaine viticole, sont directement enregistrées dans chaque fiche vin. Les six collections de référence PLOUD sont indexées et conservées localement afin de résoudre les identifiants compacts lors des mises à jour incrémentales de vins, sans imposer une synchronisation complète. La collection `Owners` reste temporaire et sert uniquement à résoudre le nom du domaine viticole. Si un vin reçu dans un delta référence un propriétaire absent de ce delta, ou un Owner dont l'enregistrement ne contient pas de champ de nom, une synchronisation complète ponctuelle est déclenchée pour résoudre son nom.
-- Quatorze capteurs répartis entre inventaire, casiers et diagnostics ; aucune entité individuelle n'est créée pour chaque vin, casier ou emplacement.
-- Inventaire détaillé accessible à la demande avec l'action `ploc_cellar.get_inventory`.
-- Les photos principales et de couverture des vins sont téléchargées depuis les `Documents` PLOUD lorsqu’elles sont référencées, mises en cache localement et servies par une route Home Assistant authentifiée. Une modification du document invalide le cache ; les documents supprimés ou non référencés sont nettoyés, et la suppression de l’entrée efface son cache d’images.
-- Deux boutons sur l'appareil Cave Ploc déclenchent une synchronisation différentielle ou une synchronisation complète.
-- Les UUID sont normalisés sous leur forme canonique minuscule pour les vins, casiers, positions, mouvements, propriétaires et suppressions ; les identifiants non UUID sont débarrassés des espaces périphériques sans changement de casse.
-- Plusieurs entrées de configuration Ploc Cellar sont autorisées. Chaque entrée utilise un compte PLOC/PLOUD, un appareil Home Assistant, un coordinateur, un inventaire persistant et un cache d'images indépendants.
-- Aucune opération d'écriture n'est envoyée à PLOUD.
+## 🧩 Installation
 
-## Données des accords mets et vins
+### - Option 1 : Installation via Marketplace (📌 recommandée)
 
-PLOUD stocke les associations mets-vins dans le champ `Wine.ml`. L'intégration expose cette valeur sous la forme de l'entier brut facultatif `Wine.meals` ; elle ne traduit, ne normalise et ne supprime aucun indicateur. Il s'agit d'un masque de bits : plusieurs catégories peuvent être présentes dans une même valeur en combinant leurs indicateurs par OU binaire.
+1. Ouvrir l'intégration **Ploc Cellar** dans la **Marketplace** de Home Assistant\
+    [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=MadMatt34&repository=ha-ploc-cellar)
+2. Cliquer sur **Installer**, puis suivre les étapes de la première configuration de l'intégration.
 
-Indicateurs `Meals` identifiés dans les données PLOUD :
+### - Option 2 : Installation manuelle
 
-| Valeur du bit | Catégorie de mets |
-|---:|---|
-| `1` | Apéritif |
-| `2` | Soupe |
-| `4` | Entrée |
-| `8` | Porc et charcuterie |
-| `16` | Fruits de mer |
-| `32` | Poisson |
-| `64` | Viande blanche |
-| `128` | Gibier |
-| `256` | Volaille |
-| `512` | Viande rouge |
-| `1024` | Plats et légumes |
-| `2048` | Fromage |
-| `4096` | Dessert |
-| `8192` | Épicés |
+1. Télécharger la dernière **Release** de ce dépôt.
+2. Copier le dossier `ploc_cellar` dans `/config/custom_components/`.
+3. Redémarrer Home Assistant pour faire détecter la nouvelle intégration.
+4. Après le redémarrage, aller dans **Paramètres** → **Appareils et services**.\
+   [![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
+5. Cliquer sur **Ajouter une intégration** (en bas à droite).
+6. Rechercher **Ploc Cellar** et le sélectionner, puis suivre les étapes de la première configuration de l'intégration.
 
-Le frontend associe ces indicateurs à des libellés localisés dans la fenêtre de détail du vin. Une valeur `meals` absente ou nulle signifie que les données d'association ne sont pas disponibles ; elle ne doit pas être interprétée comme une liste explicitement vide.
+<!-- ha-marketplace:exclude-end -->
+---
 
-L'application Android PLOUD identifie `8192` comme `foodtype8192` (plats épicés). Le frontend affiche cet indicateur confirmé sous le libellé **Épicés**. Les autres bits inconnus doivent toujours être conservés par le backend et ignorés par le frontend.
+## 🚀 Première configuration et comptes
 
-Les règles détaillées de calcul du stock, de synchronisation et d'intégrité
-du stockage sont décrites dans la [spécification des algorithmes](docs/ALGORITHMES.md).
+L'installation se fait 100 % via l'interface graphique de Home Assistant.
 
-## 🧩 Installation et première configuration
+1. Saisir l'adresse e-mail et le mot de passe du compte [PLOC](https://www.ploc.co/).\
+   [<picture>
+      <img src='docs/screenshots/install.fr.png' alt='Installation' style="max-height: 250px; margin: auto;" />
+   </picture>](docs/screenshots/install.fr.png)\
+   Le compte [PLOC](https://www.ploc.co/) est alors authentifié, Home Assistant est identifié dans [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), puis la synchronisation initiale est lancée en lecture seule.
 
-### 🧩 Installation avec HACS (recommandée)
+> [!NOTE]
+> L'adresse e-mail, le mot de passe et le jeton de session ne sont pas conservés dans l'entrée. Le mot de passe sert uniquement à la configuration ou à la réauthentification.\
+> Lors d'une réauthentification, saisir à nouveau les informations (email/mot de passe) ; l'identifiant d'appareil est conservé.
 
-1. Dans HACS, ouvrir **Dépôts personnalisés**.
-2. Ajouter `MadMatt34/ha-ploc-cellar` et sélectionner la catégorie **Intégration**.
-3. Installer **Ploc Cellar** depuis HACS.
-4. Redémarrer Home Assistant, puis ouvrir **Paramètres → Appareils et services → Ajouter une intégration** et sélectionner **Ploc Cellar**.
+> [!NOTE]
+> D'autres comptes peuvent être ajoutés comme entrées distinctes ; elles restent isolées les unes des autres.
 
-Le dépôt est distribué comme intégration HACS personnalisée ; il n'est pas présenté comme faisant partie du catalogue HACS par défaut.
+---
 
-### 🧩 Installation manuelle
+## 🛡️ Stockage et confidentialité
 
+Le jeton [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) et l'identifiant d'appareil sont stockés pour chaque entrée ; les mots de passe et jetons de session [PLOC](https://www.ploc.co/) ne sont pas conservés.\
+Les images restent dans le cache privé de l'entrée et ne sont accessibles qu'aux utilisateurs Home Assistant authentifiés.\
+Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
 
-1. Copier le dossier `custom_components/ploc_cellar` dans `<config>/custom_components/`.
-2. Redémarrer Home Assistant.
-3. Aller dans **Paramètres → Appareils et services → Ajouter une intégration**, puis sélectionner **Ploc Cellar**.
-4. Saisir l'adresse e-mail et le mot de passe du compte PLOC.
+---
 
-Aucun jeton technique, identifiant d'appareil ou serveur PLOUD n'est à saisir. Le serveur PLOUD utilisé par l'intégration est fixe. Pour ajouter un autre compte PLOC, répéter l'ajout de l'intégration et se connecter avec les identifiants de ce compte.
+## ⚙️ Modification des paramètres
 
-### Authentification et activation PLOUD
+Vous pouvez modifier les paramètres à tout moment :
 
-Home Assistant effectue automatiquement les opérations suivantes :
+1. Aller dans **Paramètres** → **Appareils et services** → **Ploc Cellar**.\
+   [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
+2. Cliquer sur le bouton **CONFIGURER** *(roue crantée)*.
+3. Régler les paramètres souhaités :
+    - **Intervalle de synchronisation :** de 5 à 1 440 minutes ; 240 minutes par défaut.
+    - **Langue des réponses PLOUD :** Automatique, Français ou English. Le mode automatique choisit le français dans les pays francophones et l'anglais ailleurs ; si aucun pays n'est configuré, la langue générale de Home Assistant sert de repli. Le choix manuel reste prioritaire jusqu'au retour au mode Automatique.
 
-1. Authentification au compte PLOC via `POST https://api.ploc.co/a/v3/signin`. La requête utilise le chiffrement et la signature employés par l'application PLOC.
-2. Activation de PLOUD pour l'application **Home Assistant** via `POST https://api.ploc.co/v1/ploud/activate`, avec le jeton de session PLOC obtenu à l'étape précédente.
-3. Récupération du jeton d'accès PLOUD retourné par l'activation.
-4. Génération d'un identifiant d'appareil UUID propre à cette entrée de configuration.
-5. Enregistrement du jeton d'accès PLOUD et de l'identifiant d'appareil dans cette entrée de configuration Home Assistant. Chaque compte dispose ainsi de son propre identifiant PLOUD. La langue n'est pas figée dans l'entrée : elle est déterminée automatiquement à partir du pays configuré dans Home Assistant.
-6. Première synchronisation en lecture seule avec le serveur PLOUD fixe.
+---
 
-L'identifiant UUID complet est conservé localement. Pour les requêtes PLOUD, seul son préfixe de cinq caractères est envoyé dans le champ `Device` et utilisé pour calculer la signature, conformément au comportement du client Android.
+## 📦 Entités, Actions, et Événements fournis
 
-L'adresse e-mail, le mot de passe et le jeton de session PLOC ne sont pas enregistrés dans l'entrée de configuration. Le mot de passe est utilisé uniquement pendant l'authentification initiale ou lors d'une réauthentification.
+Chaque entrée crée un appareil **Ploc Cellar** distinct contenant des boutons, capteurs et diagnostics.
 
-### Réauthentification
+### - ▶️ Boutons de synchronisation
 
-Si Home Assistant demande une réauthentification, saisir à nouveau l'adresse e-mail et le mot de passe du compte PLOC. L'intégration renouvelle l'activation PLOUD et remplace le jeton d'accès enregistré. L'identifiant de l'appareil reste inchangé.
+- Le bouton de **synchronisation complète** demande une copie complète et reconstruit l'inventaire local.
+- Le bouton de **synchronisation différentielle** applique les changements depuis la dernière synchronisation réussie. 
 
-## ⚙️ Options de synchronisation
+[<picture>
+   <img src='docs/screenshots/buttons.fr.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
+</picture>](docs/screenshots/buttons.fr.png)
 
-Dans **Paramètres → Appareils et services → Ploc Cellar → Configurer**, les options suivantes sont disponibles :
+> [!NOTE]
+> L'inventaire reste disponible tant que la nouvelle synchronisation n'est pas validée et enregistrée.
 
-- **Intervalle de synchronisation** : de 5 à 1 440 minutes ; 240 minutes par défaut.
-- **Langue des réponses PLOUD** : `Automatique`, `Français` ou `English`. En mode automatique (par défaut), les pays francophones utilisent `fr` et les autres pays `en`. Si aucun pays n'est défini dans Home Assistant, la langue générale de Home Assistant sert de repli (`fr` si elle est française, `en` sinon). Les choix manuels `Français` et `English` restent prioritaires jusqu'à ce que `Automatique` soit sélectionné.
+> [!TIP]
+> Les deux boutons peuvent être utilisés dans un script ou une automatisation avec l'action standard `button.press`.
 
-L'enregistrement des options recharge l'entrée de configuration. L'adresse du serveur PLOUD n'est pas modifiable depuis l'intégration.
+### - 📊 Capteurs de statistiques et de diagnostics
 
-## 📊 Entités
+Les capteurs couvrent les bouteilles physiquement en cave, le stock reconstitué, les références en stock et physiquement présentes, le nombre/la capacité/la disponibilité des casiers, les diagnostics de stock et la dernière synchronisation réussie.
 
-Chaque entrée de configuration crée son propre appareil **Cave Ploc**, avec 14 capteurs, deux boutons de synchronisation et un coordinateur PLOUD dédiés. Les inventaires, les identifiants d'entités et les caches restent indépendants entre les comptes. L’intégration ne crée pas d’entité individuelle pour chaque vin, casier ou emplacement.
+| Statistiques | Diagnostics |
+| :--: | :--: |
+| ![Wine details](docs/screenshots/sensors.fr.png) | ![Wine details](docs/screenshots/diagnostics.fr.png) |
 
-| Famille | Nom de l’entité | Signification |
-|---|---|---|
-| Inventaire | Bouteilles en cave | Bouteilles physiquement affectées à des emplacements (positions `RackItems` occupées). |
-| Inventaire | Bouteilles en stock total | Stock total reconstitué : stock issu des mouvements ou stock physique, selon le plus élevé, avec les positions occupées dont le vin est inconnu. |
-| Inventaire | Références de vins en stock | Références de vins connues dont le stock effectif est positif. |
-| Inventaire | Références physiquement présentes en cave | Références de vins connues ayant au moins une position physique en cave. |
-| Casiers | Nombre de casiers | Nombre de casiers connus. |
-| Casiers | Nombre total d’emplacements | Nombre total d’emplacements physiques. |
-| Casiers | Emplacements disponibles | Nombre d’emplacements vides. |
-| Diagnostics | Bouteilles non localisées | Bouteilles reconstituées qui ne sont affectées à aucun emplacement. |
-| Diagnostics | Vins avec stock non localisé | Références de vins avec du stock non localisé. |
-| Diagnostics | Bouteilles liées à des mouvements négatifs | Somme des soldes entrées-sorties négatifs, en valeur absolue. |
-| Diagnostics | Vins avec solde de mouvements négatif | Références de vins avec un solde de mouvements négatif. |
-| Diagnostics | Bouteilles en excédent physique | Bouteilles physiques au-delà du stock non négatif issu des mouvements. |
-| Diagnostics | Vins avec excédent physique | Références de vins présentant un excédent physique. |
-| Diagnostics | Dernière synchronisation réussie | Date et heure de la dernière synchronisation réussie ; son attribut `stale` passe à true lorsqu’une synchronisation ultérieure échoue. |
-| Boutons | Synchronisation différentielle | Récupère les modifications depuis le curseur PLOUD enregistré. |
-| Boutons | Synchronisation complète | Force un instantané PLOUD complet et reconstruit l’inventaire local. |
+> [!NOTE]
+> Le capteur de dernière synchronisation conserve son horodatage après un échec et passe son attribut `stale` à `true` ; une synchronisation réussie le remet à `false`.
 
-Les capteurs de stock et de diagnostic dépendant des mouvements affichent `unknown` tant qu’un instantané PLOUD complet de la collection `Orders` n’a pas été validé. Les compteurs physiques de bouteilles et d’emplacements restent disponibles. Après un échec de synchronisation, la date de dernière réussite est conservée et l’attribut `stale` du capteur de synchronisation passe à true ; une synchronisation réussie le remet à false.
+### - 🗃️ Action d'inventaire
 
-L’intégration ne force aucun identifiant d’entité. Home Assistant les génère selon le format configuré dans l’instance (zone, appareil parent, appareil et nom de l’entité). Les identifiants déjà présents dans le registre sont conservés lors d’une mise à niveau. Pour les recréer selon le format actuel, utiliser **Recréer les identifiants d’entité** dans le menu de l’appareil.
-## 🔘 Actions
+L'action `ploc_cellar.get_inventory` exige `config_entry_id` et accepte les filtres facultatifs `search` et `color`.\
+La recherche couvre le nom du vin, le domaine, l'appellation, la région, le pays, les cépages, la cuvée et le commentaire.
 
-### Boutons de synchronisation
-
-Les deux boutons sont disponibles sur l’appareil **Cave Ploc** :
-
-- **Synchronisation différentielle** : applique les modifications depuis la dernière synchronisation à partir du curseur enregistré.
-- **Synchronisation complète** : demande un instantané PLOUD complet et reconstruit l’inventaire local. L’inventaire validé existant reste disponible tant que le nouvel instantané n’a pas été validé et enregistré.
-
-Ils peuvent également être utilisés dans une automatisation avec l’action standard `button.press`.
-
-### `ploc_cellar.get_inventory`
-
-Action avec réponse. Utiliser `response_variable` dans un script ou une automatisation.
-
-Le champ `config_entry_id` est obligatoire pour identifier la connexion Ploc Cellar. Home Assistant propose un sélecteur limité aux entrées de cette intégration. Les filtres facultatifs sont :
-
-- `search` : recherche partielle dans le nom du vin, le domaine viticole, l'appellation, la région, le pays, le cépage, la cuvée ou le commentaire.
-- `color` : filtre partiel sur la couleur du vin.
-
-Exemple :
-
-```yaml
+``` yaml
 action: ploc_cellar.get_inventory
 data:
-  config_entry_id: IDENTIFIANT_DE_CONFIGURATION
-  search: Condrieu
-response_variable: cave
+  config_entry_id: 0123456789ABCDEFGHIJKLMNO
+  search: bordeaux
+  color: rouge
 ```
 
-La réponse contient :
+La réponse retourne les totaux et diagnostics globaux, les casiers et emplacements, les vins correspondants à la recherche, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` et `last_sync`.
 
-- les totaux globaux : `total_bottles` compte toutes les positions physiques occupées ; `stocked_wines` compte les références Wine connues ayant au moins une position ; `total_stock_bottles` inclut aussi les positions occupées dont la référence Wine est temporairement inconnue ; `orders_without_wine` compte les mouvements conservés pour des vins inconnus ou supprimés (ils sont exclus des calculs de stock des vins connus) ; `unlocated_wines` et `unlocated_bottles` décrivent le stock reconstitué non affecté à un emplacement ; `negative_movement_wines` et `negative_movement_bottles` décrivent les soldes de mouvements négatifs ; `physical_surplus_wines` et `physical_surplus_bottles` décrivent les bouteilles physiquement présentes au-delà du stock non négatif issu des mouvements. Ces valeurs dérivées des Orders valent `null` lorsque `stock_reconstruction_complete` est faux ;
-- `rack_count`, `total_positions`, `occupied_positions` et `empty_positions`, le nombre de casiers et le détail des emplacements ; `positions_without_rack` et `positions_with_unknown_wine` signalent les références de casier ou de vin temporairement inconnues ;
-- `matching_wines`, le nombre de vins correspondant aux filtres ;
-- `racks`, la liste des casiers ;
-- `rack_items`, la liste complète des emplacements physiques, y compris les emplacements libres et les références de casier ou de vin temporairement inconnues. Chaque élément contient `id`, `rack_id`, `wine_id` (`null` si l'emplacement est libre), `row` et `column` ;
-- `stale`, indique si l'inventaire affiché est antérieur à la dernière synchronisation réussie parce qu'une synchronisation ultérieure a échoué ;
-- `wines`, normalement uniquement les vins dont le stock effectif est positif. Si la reconstitution est incomplète, seuls les vins connus avec des bouteilles physiquement placées sont renvoyés ; leurs quantités et diagnostics dépendant du stock valent `null`, comme les totaux globaux qui dépendent des mouvements ;
-- `wine_diagnostics`, la liste non filtrée des vins ayant au moins un diagnostic de stock non localisé, de solde de mouvements négatif ou d’excédent physique, y compris ceux dont le stock effectif est nul. Chaque entrée fournit les entrées, sorties, le solde des mouvements, la quantité physique, le stock effectif et les trois quantités de diagnostic. Cette liste vaut `null` tant que la reconstitution du stock est incomplète ;
-- `stock_reconstruction_complete`, indique si un instantané complet des Orders est disponible ;
-- `last_sync`, la date et l'heure de la dernière synchronisation réussie.
+> [!NOTE]
+> Le [contrat backend](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.fr.md) du dépôt frontend décrit les champs.\
+> Les filtres ne modifient pas les totaux globaux.
 
-Pour chaque vin, `unlocated_bottles` correspond à la différence entre le stock effectif et les bouteilles physiquement placées ; `negative_movement_bottles` est la valeur absolue d'un solde entrées-sorties négatif ; `physical_surplus_bottles` compte les bouteilles physiquement présentes au-delà de `max(0, movement_balance)`. Ces diagnostics sont distincts et peuvent coexister pour une même référence. Un stock non localisé ne prouve pas qu'une bouteille a été retirée sans déclarer sa sortie : elle peut ne jamais avoir été rangée ou être conservée hors de la cave. Les valeurs brutes `Wine.bo` restent informatives et ne déterminent pas le stock effectif. Aucune correction n'est envoyée à PLOUD. Les filtres ne modifient pas les totaux globaux. Chaque emplacement associé à un vin contient le nom et l'identifiant du casier, ainsi que la rangée et la colonne lorsqu'elles sont disponibles.
+### - 📡 Evènement de notification après la synchronisation
 
-## 📡 Événement et notification de synchronisation
+Après validation, enregistrement et activation du nouvel inventaire, l'intégration émet l'évènement `ploc_cellar_sync_completed` pour les automatisations.\
+L'événement contient l'identifiant de l'entrée, la date de dernière synchronisation, le déclencheur, le type réel de synchronisation, les identifiants des objets modifiés et les compteurs.
 
-Après validation, enregistrement et activation du nouvel inventaire, l'intégration continue d'émettre l'événement Home Assistant `ploc_cellar_sync_completed`. Aucun événement n'est émis lorsqu'une synchronisation échoue. Cet événement public est conservé pour assurer la compatibilité avec les automatisations existantes des administrateurs.
+> [!IMPORTANT]
+> Aucun événement n'est émis en cas d'échec.
 
-Les données de l'événement sont les suivantes :
+---
 
-| Champ | Signification |
-|---|---|
-| `config_entry_id` | Identifiant de l'entrée de configuration Ploc Cellar dont l'inventaire a été mis à jour. |
-| `last_sync` | Date et heure de la dernière synchronisation réussie. |
-| `trigger` | Origine de la synchronisation : `recurring`, `forced_incremental` ou `forced_full`. Une synchronisation complète de récupération déclenchée en interne après un delta incomplet conserve le déclencheur initial. |
-| `sync_type` | Opération PLOUD réellement exécutée : `incremental` ou `full`. |
-| `changes` | Identifiants des objets effectivement ajoutés, modifiés et supprimés, regroupés sous `wines`, `racks`, `rack_items` et `orders`. |
-| `change_counts` | Nombre d'identifiants ajoutés, modifiés et supprimés pour chaque collection. |
+## 🖥️ Cartes du tableau de bord
 
-Chaque collection de `changes` contient trois tableaux : `added`, `updated` et `deleted`. Les modifications sont déterminées en comparant le modèle validé avant et après application de la synchronisation ; la simple réception d'un objet dans un delta PLOUD ne constitue pas un changement. Les instantanés complets sont comparés à l'ancien inventaire local : les listes décrivent donc les différences réelles, et non le nombre d'enregistrements téléchargés. Les tableaux ne contiennent que des identifiants afin de conserver un événement léger.
+L'affichage dans le tableau de bord Home Assistant (Frontend Lovelace) est disponible dans un dépôt séparé [Ploc Cellar frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend).\
+Il fournit les cartes Vue d'ensemble, Inventaire, Casier, et fiche détail.\
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=MadMatt34&repository=ha-ploc-cellar-frontend)
 
-Home Assistant réserve l'abonnement aux événements personnalisés aux administrateurs. Les cartes frontend n'utilisent donc plus cet événement pour se rafraîchir : elles s'abonnent à la commande WebSocket `ploc_cellar/subscribe_sync` avec le `config_entry_id` de la cave. Le backend valide que l'entrée existe et est chargée, puis utilise un signal interne distinct par entrée. La commande est accessible aux utilisateurs authentifiés non administrateurs.
+---
 
-La notification WebSocket est volontairement vide (`{}`) : elle indique uniquement qu'un nouvel inventaire a été validé et enregistré, sans transmettre de données de cave, d'identifiants d'objets ni de détails de synchronisation. La carte relit ensuite l'inventaire via `ploc_cellar.get_inventory`. Home Assistant nettoie l'abonnement lors du désabonnement ou de la fermeture de la connexion WebSocket. Aucun polling ni identifiant d'entité généré n'est nécessaire.
+## 🏆 Qualité de l'intégration
 
-## 🔐 Stockage et confidentialité
+La CI vérifie systématiquement, à chaque modification, le typage strict, la qualité du code et l'ensemble des tests techniques et fonctionnels. La version minimale déclarée de Home Assistant (2026.10.4) et la dernière version stable sont testées.\
+Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la disponibilité actuelle des services [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).
 
-Les fichiers image restent dans le cache privé de l'entrée de configuration et ne sont accessibles qu'aux utilisateurs authentifiés de Home Assistant. Ce cache est indépendant de l'inventaire persistant et n'entraîne aucune écriture vers PLOUD.
+---
 
-Le jeton d'accès PLOUD et l'identifiant UUID de l'appareil sont conservés séparément dans chaque entrée de configuration Home Assistant. Le mot de passe et le jeton de session PLOC ne sont pas stockés.
+## 🚧 Limitations et problèmes connus
 
-L'inventaire local et son curseur de synchronisation associé sont enregistrés avec le `Store` persistant de Home Assistant. Les changements reçus sont appliqués à une copie du modèle puis enregistrés avant de remplacer le modèle en mémoire : un échec d'écriture ne fait donc pas avancer le curseur actif.
+- L'intégration backend repose sur des interfaces PLOUD non documentées, dont le fonctionnement a été reconstitué par un travail de recherche technique indépendant. Il ne s'agit pas d'une API publique ou officiellement prise en charge, et ces interfaces peuvent évoluer ou devenir incompatibles à tout moment, sans préavis.
+- La synchronisation des caves de taille importante peut engendrer un pic de consommation mémoire.
+- Pas sûr de l'utilité du paramètre permettant de définir la langue des réponses PLOUD.
 
-L'intégration envoie uniquement les paramètres nécessaires à la synchronisation et un objet `Objects` vide. Elle ne transmet aucun objet de cave et n'effectue aucune modification de la cave. La collection `Owners` est traitée uniquement en mémoire pour renseigner `Wine.domain`. Les mouvements `Orders` sont conservés localement afin de calculer les diagnostics d'inventaire. Les commandes dont la référence Wine n'existe plus sont conservées comme historique et comptées dans `orders_without_wine`, mais ne contribuent au stock d'aucun vin connu. Si un propriétaire référencé par un nouveau vin manque dans le delta, le coordinateur effectue une seule synchronisation complète pour résoudre son nom.
-
-## 🧪 Validation
-
-La CI vérifie le code avec Ruff et Hassfest, puis exécute Pyright en mode strict et la suite pytest avec la version minimale déclarée de Home Assistant (2026.10.4) ainsi que la dernière version stable. Les tests vérifient aussi que la construction répétée de réponses inventaire ne retient pas les payloads temporaires, avec `tracemalloc` sur une cave synthétique. Il s'agit d'une garde contre la rétention d'allocations, pas d'un profilage mémoire d'une instance réelle. La validation HACS de l'intégration est exécutée séparément.
-
-Ces contrôles statiques ne remplacent pas les essais de bout en bout avec une instance Home Assistant réelle et la cave PLOUD.
-
-
-## 🖥️ Cartes Lovelace
-
-Les cartes Lovelace facultatives sont désormais maintenues et publiées
-indépendamment dans le dépôt
-[Ploc Cellar Cards](https://github.com/MadMatt34/ha-ploc-cellar-frontend).
-Ce dépôt contient la documentation des cartes, les instructions d'installation
-du plugin Dashboard HACS et le workflow de développement frontend.
-
+---
 
 ## 🛠️ Dépannage
 
-- **Impossible d'ajouter l'intégration ou de se réauthentifier :** vérifier l'adresse e-mail et le mot de passe du compte PLOC, puis relancer le parcours d'authentification.
-- **L'authentification réussit, mais aucune donnée de cave n'apparaît :** vérifier que PLOUD est activé pour l'application Home Assistant et que Home Assistant peut joindre les services PLOC/PLOUD.
-- **Les capteurs liés au stock affichent `unknown` :** les valeurs calculées à partir des mouvements restent indisponibles tant qu'un instantané complet de `Orders` n'a pas été validé. Les compteurs physiques de casiers et de bouteilles peuvent rester disponibles.
-- **La dernière synchronisation est signalée comme obsolète :** la synchronisation la plus récente a échoué ; le dernier inventaire validé est conservé. Consulter **Paramètres → Système → Journaux**, puis relancer une synchronisation depuis l'appareil Ploc Cellar.
-- **Les cartes ne s'actualisent pas après une synchronisation :** vérifier que la version du frontend est à jour et que la carte utilise la bonne entrée de configuration Ploc Cellar.
+- **Échec de l'authentification :** vérifier les identifiants [PLOC](https://www.ploc.co/) et la connectivité Home Assistant vers [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).
+- **Capteurs de stock en `unknown` :** les valeurs liées aux mouvements restent indisponibles tant qu'une synchronisation complète n'a pas été validée ; les compteurs physiques peuvent rester disponibles.
+- **Dernière synchronisation obsolète :** une synchronisation ultérieure a échoué ; le dernier inventaire validé est conservé. Consulter les journaux Home Assistant et relancer une synchronisation depuis l'appareil Ploc Cellar.\
+[![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
+- **Les cartes frontend ne s'actualisent pas :** mettre le frontend à jour et vérifier que la carte utilise la même entrée de configuration Ploc Cellar.
 
-Pour ouvrir un ticket, joindre la version de Home Assistant, la version de l'intégration, les messages de journal pertinents et les étapes permettant de reproduire le problème. Ne jamais publier de mot de passe, de jeton d'accès ou d'autres identifiants.
+**[Ouvrir un suivi sur GitHub](https://github.com/MadMatt34/ha-ploc-cellar/issues/new)** :\
+💡 Pour proposer des fonctionnalités ou des évolutions, indiquez le maximum de précisions.\
+🐛 Pour signaler un problème, indiquer la version de Home Assistant et de l'intégration, les journaux pertinents et les étapes de reproduction. Ne jamais publier de mot de passe ni de jeton d'accès. Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
 
-## 🗑️ Désinstallation
+---
 
-1. Ouvrir **Paramètres → Appareils et services → Ploc Cellar**.
-2. Ouvrir le menu de l'intégration/de l'appareil et supprimer l'entrée de configuration Ploc Cellar.
-3. Si l'intégration a été installée avec HACS, désinstaller **Ploc Cellar** depuis HACS.
-4. En cas d'installation manuelle, supprimer le dossier `custom_components/ploc_cellar` du répertoire de configuration Home Assistant.
-5. Redémarrer Home Assistant.
+## 🗑️ Supprimer l'intégration
 
-La suppression de l'entrée de configuration efface également l'instantané persistant de la cave et les fichiers privés d'images mis en cache pour cette entrée.
+Pour supprimer l'intégration de Home Assistant
 
-Lorsque les journaux de débogage de cette intégration sont activés, les synchronisations PLOUD consignent les enregistrements bruts des vins, casiers, emplacements et commandes afin de faciliter le diagnostic. Ces données peuvent contenir des informations personnelles ou propres à la cave : pensez à les anonymiser avant tout partage public.
+1. Aller dans **Paramètres → Appareils et services** et choisir la carte de l'intégration **Ploc Cellar**.\
+   [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
+2. Dans la liste des appareils, pointer l'instance à supprimer.
+3. A côté de cette entrée, sélectionner le menu ⋮ avec trois points. Puis, choisir **Supprimer**.
 
-## ⚖️ Licence et avertissement
+---
 
-Ce projet est distribué sous [licence MIT](LICENSE).
+## 🌐 Langues prises en charge
 
-Cette intégration s'appuie sur des interfaces PLOUD qui **ne constituent pas une API publique et documentée**. Elle a été développée à partir d'un travail d'analyse technique indépendant : étude des dépôts liés à PLOUD, comparaison de fichiers de sauvegarde, analyse du comportement de l'application mobile officielle, ainsi que d'autres observations et expérimentations. Il s'agit d'un travail de rétro-ingénierie, et non d'une spécification officielle d'API ; ces interfaces privées peuvent évoluer ou devenir incompatibles à tout moment et sans préavis. Le propriétaire de PLOC a été contacté afin d'échanger sur ce travail et sur l'existence éventuelle d'une interface officielle, mais aucune réponse n'avait été reçue au moment de la rédaction de cette documentation.
+🇬🇧 English • 🇫🇷 Français
 
-Ploc Cellar est un projet indépendant et non officiel. Il n'est ni affilié à PLOC ou PLOUD, ni approuvé ou pris en charge par ces services.
+---
 
-Cette intégration s'appuie sur des interfaces PLOUD qui **ne constituent pas une API publique et documentée**. Elle a été développée à partir d'un travail d'analyse technique indépendant : étude des dépôts liés à PLOUD, comparaison de fichiers de sauvegarde, analyse du comportement de l'application mobile officielle, ainsi que d'autres observations et expérimentations. Il s'agit d'un travail de rétro-ingénierie, et non d'une spécification officielle d'API ; ces interfaces privées peuvent évoluer ou devenir incompatibles à tout moment et sans préavis. Le propriétaire de PLOC a été contacté afin d'échanger sur ce travail et sur l'existence éventuelle d'une interface officielle, mais aucune réponse n'avait été reçue au moment de la rédaction de cette documentation.
+## ❤️ Soutenir ce projet
+
+Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
+
+---
+
+## 🧪 Evolutions et versions futures
+
+- Prendre en compte les différents formats de casiers possibles, autre que grille.
+- Etablir des statistiques par casier.
+- Consommation de bouteille depuis Home Assistant (sortie de stock).
+- Données de diagnostics anonymisées.
+- Autres ? A vous de proposer...
+
+---
+
+## 📚 Documentation technique complémentaire
+
+- [Index de la documentation technique](docs/README.fr.md)
+- [Architecture backend et cycle de vie](docs/ARCHITECTURE.fr.md)
+- [Algorithmes d'inventaire](docs/ALGORITHMS.fr.md)
+- [Correspondance des champs PLOUD](docs/PLOUD_FIELD_MAPPING.fr.md)
+- [Stratégie de tests](docs/TESTS.fr.md)
+- [Compatibilité backend/frontend et politique de publication](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/COMPATIBILITY_AND_RELEASES.fr.md)
+
+---
+
+## ⚖️ Licence
+
+Ce projet est sous **Licence MIT** ; voir le fichier [LICENSE](LICENSE) pour les details.
+
+---
+
+## ⚠️ Avertissement
+
+*Ploc Cellar Cards est un frontend indépendant pour Home Assistant. Il n'est ni affilié à [PLOC](https://www.ploc.co) ou [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), ni approuvé ou pris en charge par ces services.*
+
+*L'intégration backend repose sur des interfaces PLOUD non documentées, dont le fonctionnement a été reconstitué par un travail de recherche technique indépendant. Il ne s'agit pas d'une API publique ou officiellement prise en charge, et ces interfaces peuvent évoluer ou devenir incompatibles à tout moment, sans préavis. PLOC a été contacté au sujet de ce travail et de l'existence éventuelle d'une interface officielle, mais aucune réponse n'avait été reçue au moment de la rédaction.*
+
+*Les cartes frontend communiquent uniquement avec l'intégration backend Home Assistant et ne contactent jamais directement PLOUD.*
