@@ -1,6 +1,4 @@
 """Constants for the Ploc Cellar integration."""
-from datetime import timedelta
-
 DOMAIN = "ploc_cellar"
 EVENT_SYNC_COMPLETED = f"{DOMAIN}_sync_completed"
 SIGNAL_SYNC_COMPLETED = f"{DOMAIN}_sync_completed"
@@ -52,7 +50,6 @@ PLOUD_HMAC_KEY = b"PLOC.co.20@16"
 SUPPORTED_LANGUAGES = ("fr", "en")
 
 DEFAULT_SCAN_INTERVAL_HOURS = 6
-DEFAULT_SCAN_INTERVAL = timedelta(hours=DEFAULT_SCAN_INTERVAL_HOURS)
 MIN_SCAN_INTERVAL_HOURS = 1
 MAX_SCAN_INTERVAL_HOURS = 24
 
