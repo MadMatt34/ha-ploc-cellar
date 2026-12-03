@@ -142,7 +142,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     _LOGGER.warning("PLOC/PLOUD service unavailable: %s", err)
                     errors["base"] = "cannot_connect"
                 else:
-                    return self.async_update_reload_and_abort(
+                    # HA 2026.12.0 exposes partially unknown Undefined
+                    # parameter types on this config-flow helper.
+                    return self.async_update_reload_and_abort(  # pyright: ignore[reportUnknownMemberType]
                         entry,
                         # Reauthentication renews credentials without changing
                         # the fixed PLOUD endpoint.
