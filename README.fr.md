@@ -157,11 +157,10 @@ Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la
 
 ---
 
-## ⚠️ Limitations et problèmes connus
+## 🚧 Limitations et problèmes connus
 
-//TODO
-- pas d'API officielle
-- grosses caves = charge mémoire plus élevée
+- L'intégration backend repose sur des interfaces PLOUD non documentées, dont le fonctionnement a été reconstitué par un travail de recherche technique indépendant. Il ne s'agit pas d'une API publique ou officiellement prise en charge, et ces interfaces peuvent évoluer ou devenir incompatibles à tout moment, sans préavis.
+- La synchronisation des caves de taille importante peut consommer plus de mémoire
 
 ---
 
@@ -176,9 +175,9 @@ Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la
 
 - **Les cartes frontend ne s'actualisent pas :** mettre le frontend à jour et vérifier que la carte utilise la même entrée de configuration Ploc Cellar.
 
-[Ouvrir un suivi sur GitHub](https://github.com/MadMatt34/ha-ploc-cellar-frontend/issues/new) :\
-Pour demander des fonctionnalités, indiquez le maximum de précisions.\
-Pour signaler un problème, indiquer la version de Home Assistant et de l'intégration, les journaux pertinents et les étapes de reproduction. Ne jamais publier de mot de passe ni de jeton d'accès. Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
+**[Ouvrir un suivi sur GitHub](https://github.com/MadMatt34/ha-ploc-cellar-frontend/issues/new)** :\
+💡 Pour proposer des fonctionnalités ou des évolutions, indiquez le maximum de précisions.\
+🐛 Pour signaler un problème, indiquer la version de Home Assistant et de l'intégration, les journaux pertinents et les étapes de reproduction. Ne jamais publier de mot de passe ni de jeton d'accès. Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
 
 ---
 
@@ -205,7 +204,7 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 
 ---
 
-## 🚀 Evolutions et versions futures
+## 🧪 Evolutions et versions futures
 
 - Prendre en compte les différents formats de casiers possibles, autre que grille.
 - Etablir des statistiques par casier.
