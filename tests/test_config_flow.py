@@ -332,6 +332,18 @@ def test_hour_interval_accepts_supported_values(hours: int) -> None:
     assert get_scan_interval_hours({CONF_SCAN_INTERVAL_HOURS: hours}) == hours
 
 
+def test_missing_interval_uses_six_hour_default() -> None:
+    """New installations use a six-hour synchronization interval."""
+    assert get_scan_interval_hours({}) == DEFAULT_SCAN_INTERVAL_HOURS == 6
+
+
+def test_new_hour_option_takes_precedence_over_legacy_minutes() -> None:
+    """An invalid new value must not be reinterpreted using the legacy option."""
+    assert get_scan_interval_hours(
+        {CONF_SCAN_INTERVAL_HOURS: 25, CONF_SCAN_INTERVAL: 240}
+    ) == DEFAULT_SCAN_INTERVAL_HOURS
+
+
 @pytest.mark.parametrize("hours", [0, 25, True, "6"])
 def test_invalid_hour_interval_uses_default(hours: object) -> None:
     """Invalid new-format values fall back instead of being treated as minutes."""
