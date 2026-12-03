@@ -175,7 +175,7 @@ L'événement contient l'identifiant de l'entrée, la date de dernière synchron
 ## 🖥️ Cartes du tableau de bord
 
 L'affichage dans le tableau de bord Home Assistant (Frontend Lovelace) est disponible dans un dépôt séparé [Ploc Cellar frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend).\
-Il fournit les cartes Vue d'ensemble, Inventaire, Casier, et fiche détail.
+Il fournit les cartes Vue d'ensemble, Inventaire, Casier, et fiche détail.\
 [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=MadMatt34&repository=ha-ploc-cellar-frontend)
 
 ---
