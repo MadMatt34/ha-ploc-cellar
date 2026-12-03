@@ -108,7 +108,7 @@ Vous pouvez modifier les paramètres à tout moment :
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
 2. Cliquer sur le bouton **CONFIGURER** *(roue crantée)*.
 3. Régler les paramètres souhaités :
-    - **Intervalle de synchronisation :** de 1 à 24 heures ; 6 heures par défaut. Les anciens réglages en minutes sont automatiquement convertis à l’heure entière la plus proche.
+    - **Intervalle de synchronisation :** de 1 à 24 heures ; 6 heures par défaut.
     - **Langue des réponses PLOUD :** Automatique, Français ou English. Le mode automatique choisit le français dans les pays francophones et l'anglais ailleurs ; si aucun pays n'est configuré, la langue générale de Home Assistant sert de repli. Le choix manuel reste prioritaire jusqu'au retour au mode Automatique.
 
 ---
