@@ -36,5 +36,5 @@ class ReauthFlowInput(TypedDict):
 class OptionsFlowInput(TypedDict):
     """Validated options flow input."""
 
-    scan_interval: int
+    scan_interval_hours: int
     language: str
