@@ -41,6 +41,8 @@ The concrete endpoints and private request/signature details are intentionally t
 
 A coordinator refresh can be initiated by the configured interval, the differential-sync button, or the full-sync button.
 
+The polling interval is configured in whole hours, from 1 to 24 hours (6 hours by default). Existing minute-based options are converted to the nearest whole hour on first use; the new setting is stored under a separate option key to avoid interpreting an old minute value as hours.
+
 - Differential synchronization requests changes since the persisted PLOUD cursor.
 - Full synchronization requests a complete snapshot and rebuilds the candidate inventory.
 - A recovery full snapshot may be requested when a delta cannot be safely resolved against the local reference data.
