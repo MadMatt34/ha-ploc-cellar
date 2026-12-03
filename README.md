@@ -245,6 +245,7 @@ Find this integration useful? Add a ⭐ to the project on GitHub!
 ## 📚 Additional technical documentation
 
 - [Technical documentation index](docs/README.md)
+- [Backend architecture and lifecycle](docs/ARCHITECTURE.md)
 - [Inventory algorithms](docs/ALGORITHMS.md)
 - [PLOUD field mapping](docs/PLOUD_FIELD_MAPPING.md)
 - [Test strategy](docs/TESTS.md)

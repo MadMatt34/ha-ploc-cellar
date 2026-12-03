@@ -245,6 +245,7 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 ## 📚 Documentation technique complémentaire
 
 - [Index de la documentation technique](docs/README.fr.md)
+- [Architecture backend et cycle de vie](docs/ARCHITECTURE.fr.md)
 - [Algorithmes d'inventaire](docs/ALGORITHMS.fr.md)
 - [Correspondance des champs PLOUD](docs/PLOUD_FIELD_MAPPING.fr.md)
 - [Stratégie de tests](docs/TESTS.fr.md)
