@@ -11,7 +11,6 @@ import voluptuous as vol
 from ploc_cellar import config_flow as flow_module
 from ploc_cellar.auth import PlocAuthError, PlocConnectionError
 from ploc_cellar.config_flow import ConfigFlow, PlocCellarOptionsFlow
-from ploc_cellar.interval import get_scan_interval_hours
 from ploc_cellar.const import (
     CONF_DEVICE,
     CONF_LANGUAGE,
@@ -22,6 +21,7 @@ from ploc_cellar.const import (
     MAX_SCAN_INTERVAL_HOURS,
     MIN_SCAN_INTERVAL_HOURS,
 )
+from ploc_cellar.interval import get_scan_interval_hours
 
 
 def _new_flow() -> ConfigFlow:
