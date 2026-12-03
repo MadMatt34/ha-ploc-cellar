@@ -108,7 +108,7 @@ You can change the settings at any time:
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
 2. Click the **CONFIGURE** button *(gear icon)*.
 3. Adjust the settings as needed:
-    - **Synchronization interval:** from 5 to 1,440 minutes; 240 minutes by default.
+    - **Synchronization interval:** from 1 to 24 hours; 6 hours by default. Existing minute-based settings are automatically converted to the nearest whole hour.
     - **PLOUD response language:** Automatic, Français or English. Automatic selects French in French-speaking countries and English elsewhere; if no country is configured, Home Assistant's general language is used as a fallback. A manual selection takes precedence until you switch back to Automatic.
 
 ---
