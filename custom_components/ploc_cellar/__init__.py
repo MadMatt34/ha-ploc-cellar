@@ -33,13 +33,9 @@ from .const import (
     CONF_COLOR,
     CONF_DEVICE,
     CONF_LANGUAGE,
-    CONF_SCAN_INTERVAL,
     CONF_SEARCH,
     CONF_TOKEN,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    MAX_SCAN_INTERVAL_MINUTES,
-    MIN_SCAN_INTERVAL_MINUTES,
     PLOUD_DEFAULT_SERVER,
     SERVICE_GET_INVENTORY,
     SIGNAL_SYNC_COMPLETED,
@@ -48,6 +44,7 @@ from .const import (
 )
 from .coordinator import PlocCellarCoordinator
 from .images import remove_image_cache
+from .interval import get_scan_interval_hours
 from .language import get_ploud_language
 from .models import Cellar, Wine
 from .types import GetInventoryServiceData, PlocCellarConfigEntry
@@ -411,17 +408,7 @@ async def async_setup_entry(
     entry: PlocCellarConfigEntry,
 ) -> bool:
     """Set up the PLOUD connection, coordinator and sensor platform."""
-    raw_interval = entry.options.get(
-        CONF_SCAN_INTERVAL,
-        int(DEFAULT_SCAN_INTERVAL.total_seconds() // 60),
-    )
-    interval_minutes = (
-        raw_interval
-        if isinstance(raw_interval, int)
-        and not isinstance(raw_interval, bool)
-        and MIN_SCAN_INTERVAL_MINUTES <= raw_interval <= MAX_SCAN_INTERVAL_MINUTES
-        else int(DEFAULT_SCAN_INTERVAL.total_seconds() // 60)
-    )
+    interval_hours = get_scan_interval_hours(entry.options)
 
     language = get_ploud_language(
         hass, entry.options.get(CONF_LANGUAGE)
@@ -448,7 +435,7 @@ async def async_setup_entry(
         token,
         device,
         language,
-        scan_interval=timedelta(minutes=interval_minutes),
+        scan_interval=timedelta(hours=interval_hours),
     )
     await coordinator.async_load()
     if coordinator.cellar.initialized:
