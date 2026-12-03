@@ -119,7 +119,9 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
         language: str,
         scan_interval: timedelta,
     ) -> None:
-        super().__init__(
+        # HA 2026.12.0 exposes a partially unknown Undefined type in
+        # DataUpdateCoordinator.__init__'s config_entry parameter.
+        super().__init__(  # pyright: ignore[reportUnknownMemberType]
             hass,
             logger=_LOGGER,
             config_entry=entry,
