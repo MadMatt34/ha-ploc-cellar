@@ -28,9 +28,9 @@
     "step": {
       "init": {
         "title": "Paramètres de synchronisation",
-        "description": "Définissez l’intervalle de synchronisation et la langue des réponses PLOUD. Le mode automatique utilise le pays de Home Assistant (français pour les pays francophones, anglais pour les autres). Vous pouvez choisir manuellement le français ou l’anglais.",
+        "description": "Définissez l’intervalle de synchronisation de 1 à 24 heures (6 heures par défaut) et la langue des réponses PLOUD. Le mode automatique utilise le pays de Home Assistant (français pour les pays francophones, anglais pour les autres). Vous pouvez choisir manuellement le français ou l’anglais.",
         "data": {
-          "scan_interval": "Intervalle de synchronisation (minutes)",
+          "scan_interval_hours": "Intervalle de synchronisation (heures)",
           "language": "Langue des réponses PLOUD"
         }
       }
