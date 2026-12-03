@@ -191,6 +191,7 @@ Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la
 
 - L'intégration backend repose sur des interfaces PLOUD non documentées, dont le fonctionnement a été reconstitué par un travail de recherche technique indépendant. Il ne s'agit pas d'une API publique ou officiellement prise en charge, et ces interfaces peuvent évoluer ou devenir incompatibles à tout moment, sans préavis.
 - La synchronisation des caves de taille importante peut engendrer un pic de consommation mémoire.
+- Pas sûr de l'utilité du paramètre permettant de définir la langue des réponses PLOUD.
 
 ---
 
