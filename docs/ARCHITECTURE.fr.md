@@ -39,6 +39,8 @@ Les endpoints concrets ainsi que les détails privés de requête et de signatur
 
 Une actualisation du coordinateur peut être déclenchée par l'intervalle configuré, le bouton de synchronisation différentielle ou le bouton de synchronisation complète.
 
+L’intervalle périodique est configuré en heures entières, de 1 à 24 heures (6 heures par défaut). Les anciens réglages enregistrés en minutes sont convertis à l’heure entière la plus proche lors de leur première lecture ; la nouvelle valeur utilise une clé d’option distincte afin d’éviter d’interpréter une ancienne valeur en minutes comme des heures.
+
 - La synchronisation différentielle demande les changements depuis le curseur PLOUD persisté.
 - La synchronisation complète demande un instantané intégral et reconstruit l'inventaire candidat.
 - Un instantané complet de récupération peut être demandé lorsqu'un delta ne peut pas être résolu de manière sûre avec les références locales.
