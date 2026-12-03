@@ -16,14 +16,14 @@ from .auth import PlocAuthError, PlocConnectionError, async_authenticate
 from .const import (
     CONF_DEVICE,
     CONF_LANGUAGE,
-    CONF_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL_HOURS,
     CONF_TOKEN,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    MAX_SCAN_INTERVAL_MINUTES,
-    MIN_SCAN_INTERVAL_MINUTES,
+    MAX_SCAN_INTERVAL_HOURS,
+    MIN_SCAN_INTERVAL_HOURS,
     SUPPORTED_LANGUAGES,
 )
+from .interval import get_scan_interval_hours
 from .language import get_default_ploud_language, get_ploud_language
 from .types import (
     ConfigFlowUserInput,
@@ -189,20 +189,7 @@ class PlocCellarOptionsFlow(OptionsFlowWithReload):
             validated_input = cast(OptionsFlowInput, user_input)
             return self.async_create_entry(title="", data=validated_input)
 
-        default_interval = int(DEFAULT_SCAN_INTERVAL.total_seconds() // 60)
-        raw_interval = self.config_entry.options.get(
-            CONF_SCAN_INTERVAL,
-            default_interval,
-        )
-        current_interval = (
-            raw_interval
-            if isinstance(raw_interval, int)
-            and not isinstance(raw_interval, bool)
-            and MIN_SCAN_INTERVAL_MINUTES
-            <= raw_interval
-            <= MAX_SCAN_INTERVAL_MINUTES
-            else default_interval
-        )
+        current_interval = get_scan_interval_hours(self.config_entry.options)
 
         raw_language = self.config_entry.options.get(
             CONF_LANGUAGE,
@@ -220,13 +207,13 @@ class PlocCellarOptionsFlow(OptionsFlowWithReload):
             vol.Schema(
                 {
                     vol.Required(
-                        CONF_SCAN_INTERVAL,
+                        CONF_SCAN_INTERVAL_HOURS,
                         default=current_interval,
                     ): vol.All(
                         vol.Coerce(int),
                         vol.Range(
-                            min=MIN_SCAN_INTERVAL_MINUTES,
-                            max=MAX_SCAN_INTERVAL_MINUTES,
+                            min=MIN_SCAN_INTERVAL_HOURS,
+                            max=MAX_SCAN_INTERVAL_HOURS,
                         ),
                     ),
                     vol.Required(
