@@ -203,7 +203,7 @@ A successful CI run does not replace a real installation test and does not valid
 [![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
 - **Frontend cards do not refresh:** update the frontend and check that the card uses the same Ploc Cellar config entry.
 
-**[Open an issue on GitHub](https://github.com/MadMatt34/ha-ploc-cellar-frontend/issues/new):**\
+**[Open an issue on GitHub](https://github.com/MadMatt34/ha-ploc-cellar/issues/new):**\
 💡 To suggest features or improvements, please provide as much detail as possible.\
 🐛 To report a problem, include the Home Assistant and integration versions, relevant logs and reproduction steps. Never publish a password or access token. Debug logs may contain raw cellar data: anonymize them before sharing.
 

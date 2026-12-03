@@ -203,7 +203,7 @@ Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la
 [![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
 - **Les cartes frontend ne s'actualisent pas :** mettre le frontend à jour et vérifier que la carte utilise la même entrée de configuration Ploc Cellar.
 
-**[Ouvrir un suivi sur GitHub](https://github.com/MadMatt34/ha-ploc-cellar-frontend/issues/new)** :\
+**[Ouvrir un suivi sur GitHub](https://github.com/MadMatt34/ha-ploc-cellar/issues/new)** :\
 💡 Pour proposer des fonctionnalités ou des évolutions, indiquez le maximum de précisions.\
 🐛 Pour signaler un problème, indiquer la version de Home Assistant et de l'intégration, les journaux pertinents et les étapes de reproduction. Ne jamais publier de mot de passe ni de jeton d'accès. Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
 
