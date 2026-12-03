@@ -49,6 +49,7 @@ Intégration personnalisée Home Assistant permettant de consulter une cave [PLO
 - [x] Cave créée et gérée depuis l'application [PLOC](https://www.ploc.co/)
 - [x] Cave synchronisée avec [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser)
 
+<!-- ha-marketplace:exclude-start -->
 ---
 
 ## 🧩 Installation
@@ -69,6 +70,7 @@ Intégration personnalisée Home Assistant permettant de consulter une cave [PLO
 5. Cliquer sur **Ajouter une intégration** (en bas à droite).
 6. Rechercher **Ploc Cellar** et le sélectionner, puis suivre les étapes de la première configuration de l'intégration.
 
+<!-- ha-marketplace:exclude-end -->
 ---
 
 ## 🚀 Première configuration et comptes
@@ -213,7 +215,7 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 
 ---
 
-## 📚 Documentation complémentaire
+## 📚 Documentation technique complémentaire
 
 - [Index de la documentation technique](docs/README.fr.md)
 - [Algorithmes d'inventaire](docs/ALGORITHMS.fr.md)
