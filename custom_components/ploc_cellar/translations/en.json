@@ -28,9 +28,9 @@
     "step": {
       "init": {
         "title": "Synchronization settings",
-        "description": "Set the synchronization interval and the PLOUD response language. Automatic mode uses the Home Assistant country (French for francophone countries, English otherwise). You can override it by selecting French or English.",
+        "description": "Set the synchronization interval from 1 to 24 hours (6 hours by default) and the PLOUD response language. Automatic mode uses the Home Assistant country (French for francophone countries, English otherwise). You can override it by selecting French or English.",
         "data": {
-          "scan_interval": "Synchronization interval (minutes)",
+          "scan_interval_hours": "Synchronization interval (hours)",
           "language": "PLOUD response language"
         }
       }
