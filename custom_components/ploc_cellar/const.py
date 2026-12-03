@@ -51,9 +51,15 @@ PLOUD_HMAC_KEY = b"PLOC.co.20@16"
 
 SUPPORTED_LANGUAGES = ("fr", "en")
 
-DEFAULT_SCAN_INTERVAL = timedelta(minutes=240)
-MIN_SCAN_INTERVAL_MINUTES = 5
-MAX_SCAN_INTERVAL_MINUTES = 1440
+DEFAULT_SCAN_INTERVAL_HOURS = 6
+DEFAULT_SCAN_INTERVAL = timedelta(hours=DEFAULT_SCAN_INTERVAL_HOURS)
+MIN_SCAN_INTERVAL_HOURS = 1
+MAX_SCAN_INTERVAL_HOURS = 24
+
+# Previous releases stored this option in minutes. Keep the key and bounds
+# available so existing config entries can be migrated without ambiguity.
+LEGACY_MIN_SCAN_INTERVAL_MINUTES = 5
+LEGACY_MAX_SCAN_INTERVAL_MINUTES = 1440
 
 # Home Assistant Store envelope version; keep stable for existing installations.
 STORAGE_VERSION = 1
@@ -65,7 +71,8 @@ STORAGE_KEY = f"{DOMAIN}.cellar"
 CONF_TOKEN = "token"
 CONF_DEVICE = "device"
 CONF_LANGUAGE = "language"
-CONF_SCAN_INTERVAL = "scan_interval"
+CONF_SCAN_INTERVAL = "scan_interval"  # Legacy minute-based option.
+CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
 CONF_SEARCH = "search"
 CONF_COLOR = "color"
 
