@@ -209,12 +209,14 @@ class PlocCellarOptionsFlow(OptionsFlowWithReload):
                     vol.Required(
                         CONF_SCAN_INTERVAL_HOURS,
                         default=current_interval,
-                    ): vol.All(
-                        vol.Coerce(int),
-                        vol.Range(
-                            min=MIN_SCAN_INTERVAL_HOURS,
-                            max=MAX_SCAN_INTERVAL_HOURS,
-                        ),
+                    ): selector.NumberSelector(
+                            selector.NumberSelectorConfig(
+                                min=MIN_SCAN_INTERVAL_HOURS,
+                                max=MAX_SCAN_INTERVAL_HOURS,
+                                step=1,
+                                mode="slider",
+                                unit_of_measurement="h",
+                            )
                     ),
                     vol.Required(
                         CONF_LANGUAGE,
