@@ -209,7 +209,7 @@ class PlocCellarOptionsFlow(OptionsFlowWithReload):
                     vol.Required(
                         CONF_SCAN_INTERVAL_HOURS,
                         default=current_interval,
-                    ): cast(Any, selector.NumberSelector)(
+                    ): cast(Any, selector.NumberSelector)(  # pyright: ignore[reportUnknownMemberType]
                         selector.NumberSelectorConfig(
                             min=MIN_SCAN_INTERVAL_HOURS,
                             max=MAX_SCAN_INTERVAL_HOURS,
