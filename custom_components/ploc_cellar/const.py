@@ -4,6 +4,7 @@ from typing import Any
 
 from homeassistant.util.event_type import EventType
 from homeassistant.util.signal_type import SignalType
+
 DOMAIN = "ploc_cellar"
 EVENT_SYNC_COMPLETED: EventType[dict[str, Any]] = EventType(
     f"{DOMAIN}_sync_completed"
