@@ -38,9 +38,9 @@ from .const import (
     DOMAIN,
     PLOUD_DEFAULT_SERVER,
     SERVICE_GET_INVENTORY,
-    get_sync_completed_signal,
     STORAGE_KEY,
     STORAGE_VERSION,
+    get_sync_completed_signal,
 )
 from .coordinator import PlocCellarCoordinator
 from .images import remove_image_cache
