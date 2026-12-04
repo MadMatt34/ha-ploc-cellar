@@ -1,9 +1,9 @@
-"Precise typing overlay for Home Assistant selector classes.
+"""Precise typing overlay for Home Assistant selector classes.
 
 Home Assistant's selector registry currently erases the concrete generic
 configuration type on registered selector classes. Keep the public runtime
 API unchanged while exposing the concrete types used by this integration.
-"
+"""
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Literal, Required, TypedDict
