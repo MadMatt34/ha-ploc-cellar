@@ -10,6 +10,11 @@ from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, OptionsFlowWithReload
 from homeassistant.core import callback
 from homeassistant.helpers import selector
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .auth import PlocAuthError, PlocConnectionError, async_authenticate
@@ -209,12 +214,12 @@ class PlocCellarOptionsFlow(OptionsFlowWithReload):
                     vol.Required(
                         CONF_SCAN_INTERVAL_HOURS,
                         default=current_interval,
-                    ): cast(Any, selector.NumberSelector)(  # pyright: ignore[reportUnknownMemberType]
-                        selector.NumberSelectorConfig(
+                    ): NumberSelector(
+                        NumberSelectorConfig(
                             min=MIN_SCAN_INTERVAL_HOURS,
                             max=MAX_SCAN_INTERVAL_HOURS,
                             step=1,
-                            mode=selector.NumberSelectorMode.SLIDER,
+                            mode=NumberSelectorMode.SLIDER,
                             unit_of_measurement="h",
                         )
                     ),
