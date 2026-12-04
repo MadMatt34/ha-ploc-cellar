@@ -22,7 +22,7 @@ from .const import (
     DOMAIN,
     EVENT_SYNC_COMPLETED,
     ORDERS_STORAGE_VERSION,
-    SIGNAL_SYNC_COMPLETED,
+    get_sync_completed_signal,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
@@ -427,7 +427,7 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
             self.hass.bus.async_fire(EVENT_SYNC_COMPLETED, event_data)
             async_dispatcher_send(
                 self.hass,
-                f"{SIGNAL_SYNC_COMPLETED}_{self.entry_id}",
+                get_sync_completed_signal(self.entry_id),
             )
             return updated_cellar
         except PloudAuthError as err:
