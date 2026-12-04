@@ -22,9 +22,9 @@ from .const import (
     DOMAIN,
     EVENT_SYNC_COMPLETED,
     ORDERS_STORAGE_VERSION,
-    get_sync_completed_signal,
     STORAGE_KEY,
     STORAGE_VERSION,
+    get_sync_completed_signal,
 )
 from .images import async_sync_images, find_cached_image
 from .models import Cellar, JsonValue, normalize_identifier
