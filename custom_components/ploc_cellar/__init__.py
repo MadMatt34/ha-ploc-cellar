@@ -38,7 +38,7 @@ from .const import (
     DOMAIN,
     PLOUD_DEFAULT_SERVER,
     SERVICE_GET_INVENTORY,
-    SIGNAL_SYNC_COMPLETED,
+    get_sync_completed_signal,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
@@ -365,7 +365,7 @@ def websocket_subscribe_sync(
 
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(
         hass,
-        f"{SIGNAL_SYNC_COMPLETED}_{config_entry_id}",
+        get_sync_completed_signal(config_entry_id),
         forward_sync_completed,
     )
     connection.send_result(msg["id"])
