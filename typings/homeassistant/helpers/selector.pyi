@@ -6,17 +6,16 @@ API unchanged while exposing the concrete types used by this integration.
 """
 from collections.abc import Mapping, Sequence
 from enum import StrEnum
-from typing import Any, Literal, Required, TypedDict
+from typing import Literal, Required, TypedDict
 
 
 class BaseSelectorConfig(TypedDict, total=False):
     """Common selector configuration."""
 
 
-class Selector[_ConfigT: Mapping[str, Any]]:
+class Selector[_ConfigT: Mapping[str, object]]:
     """Base class for Home Assistant selectors."""
 
-    CONFIG_SCHEMA: Any
     config: _ConfigT
     selector_type: str
 
@@ -46,7 +45,7 @@ class NumberSelector(Selector[NumberSelectorConfig]):
 
     def __init__(self, config: NumberSelectorConfig | None = None) -> None: ...
 
-    def __call__(self, data: Any) -> float: ...
+    def __call__(self, data: object) -> float: ...
 
 
 class TextSelectorType(StrEnum):
@@ -83,7 +82,7 @@ class TextSelector(Selector[TextSelectorConfig]):
 
     def __init__(self, config: TextSelectorConfig | None = None) -> None: ...
 
-    def __call__(self, data: Any) -> str | list[str]: ...
+    def __call__(self, data: object) -> str | list[str]: ...
 
 
 class SelectOptionDict(TypedDict):
