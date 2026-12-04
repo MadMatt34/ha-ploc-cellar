@@ -13,7 +13,7 @@ from urllib.parse import quote
 from aiohttp import ClientSession
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
-from homeassistant.helpers.dispatcher import SignalType, async_dispatcher_send
+from homeassistant.helpers.dispatcher import async_dispatcher_send, SignalType
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
