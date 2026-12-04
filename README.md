@@ -109,7 +109,7 @@ You can change the settings at any time:
 2. Click the **CONFIGURE** button *(gear icon)*.
 3. Adjust the settings as needed:\
    [<picture>
-      <img src='docs/screenshots/options.png' alt='Options' style="max-height: 200px; margin: auto;" />
+      <img src='docs/screenshots/options.png' alt='Options' style="max-height: 250px; margin: auto;" />
    </picture>](docs/screenshots/options.png)
    - **Synchronization interval:** from 1 to 24 hours; 6 hours by default.
    - **PLOUD response language:** Automatic, Français or English. Automatic selects French in French-speaking countries and English elsewhere; if no country is configured, Home Assistant's general language is used as a fallback. A manual selection takes precedence until you switch back to Automatic.\
@@ -126,8 +126,8 @@ Each config entry creates a separate **Ploc Cellar** device containing buttons, 
 - The **differential synchronization** button applies changes since the last successful synchronization.
 
 [<picture>
-   <img src='docs/screenshots/buttons.fr.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
-</picture>](docs/screenshots/buttons.fr.png)
+   <img src='docs/screenshots/buttons.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
+</picture>](docs/screenshots/buttons.png)
 
 > [!NOTE]
 > The inventory remains available until the new synchronization has been validated and saved.
@@ -141,7 +141,7 @@ The sensors cover bottles physically stored in the cellar, reconstructed stock, 
 
 | Statistics | Diagnostics |
 | :--: | :--: |
-| ![Wine details](docs/screenshots/sensors.fr.png) | ![Wine details](docs/screenshots/diagnostics.fr.png) |
+| ![Wine details](docs/screenshots/sensors.png) | ![Wine details](docs/screenshots/diagnostics.png) |
 
 > [!NOTE]
 > The last synchronization sensor retains its timestamp after a failure and sets its `stale` attribute to `true`; a successful synchronization resets it to `false`.
