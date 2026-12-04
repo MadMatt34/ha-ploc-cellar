@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from homeassistant.core import EventType
+from homeassistant.util.event_type import EventType
 from homeassistant.helpers.dispatcher import SignalType
 
 DOMAIN = "ploc_cellar"
