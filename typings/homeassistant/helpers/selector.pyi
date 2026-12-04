@@ -1,4 +1,4 @@
-"""Precise typing overlay for Home Assistant selector classes.
+"Precise typing overlay for Home Assistant selector classes.
 
 Home Assistant's selector registry currently erases the concrete generic
 configuration type on registered selector classes. Keep the public runtime
@@ -115,4 +115,4 @@ class SelectSelector(Selector[SelectSelectorConfig]):
 
     def __init__(self, config: SelectSelectorConfig) -> None: ...
 
-    def __call__(self, data: Any) -> str | list[str]: ...
+    def __call__(self, data: object) -> str | list[str]: ...
