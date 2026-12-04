@@ -1,7 +1,21 @@
 """Constants for the Ploc Cellar integration."""
+
+from typing import Any
+
+from homeassistant.util.event_type import EventType
+from homeassistant.util.signal_type import SignalType
 DOMAIN = "ploc_cellar"
-EVENT_SYNC_COMPLETED = f"{DOMAIN}_sync_completed"
-SIGNAL_SYNC_COMPLETED = f"{DOMAIN}_sync_completed"
+EVENT_SYNC_COMPLETED: EventType[dict[str, Any]] = EventType(
+    f"{DOMAIN}_sync_completed"
+)
+SIGNAL_SYNC_COMPLETED: SignalType[()] = SignalType(
+    f"{DOMAIN}_sync_completed"
+)
+
+
+def get_sync_completed_signal(config_entry_id: str) -> SignalType[()]:
+    """Return the entry-scoped synchronization signal."""
+    return SignalType(f"{SIGNAL_SYNC_COMPLETED}_{config_entry_id}")
 
 AUTH_API_BASE = "https://api.ploc.co/a/v3"
 GATEWAY_API_BASE = "https://api.ploc.co/v1"
