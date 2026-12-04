@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from homeassistant.util.event_type import EventType
-from homeassistant.util.signal_type import SignalType
+from homeassistant.core import EventType
+from homeassistant.helpers.dispatcher import SignalType
 
 DOMAIN = "ploc_cellar"
 EVENT_SYNC_COMPLETED: EventType[dict[str, Any]] = EventType(
