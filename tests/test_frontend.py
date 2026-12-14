@@ -8,7 +8,11 @@ from homeassistant.components.lovelace.resources import ResourceStorageCollectio
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 
-from ploc_cellar.frontend import FRONTEND_RESOURCE_URL, async_setup_frontend
+from ploc_cellar.frontend import (
+    FRONTEND_RESOURCE_URL,
+    async_register_lovelace_resource,
+    async_setup_frontend,
+)
 
 
 async def test_frontend_bundle_is_served_and_registered(hass: HomeAssistant) -> None:
@@ -48,15 +52,8 @@ async def test_frontend_resource_registration_is_idempotent(
         if item.get("url") == FRONTEND_RESOURCE_URL
     )
 
-    # The static path is registered once by integration setup. Exercise only
-    # the resource-registration part on the second pass to avoid duplicate
-    # HTTP route registration.
-    await resources.async_get_info()
-    if not any(
-        item.get("url") == FRONTEND_RESOURCE_URL
-        for item in resources.async_items()
-    ):
-        raise AssertionError("Expected the frontend resource to exist")
+    # Registering again must reuse the existing resource, not create a duplicate.
+    await async_register_lovelace_resource(hass)
     second_id = next(
         item["id"] for item in resources.async_items()
         if item.get("url") == FRONTEND_RESOURCE_URL
