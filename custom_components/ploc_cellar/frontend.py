@@ -52,13 +52,13 @@ def _is_lovelace_resource(item: object) -> TypeGuard[LovelaceResource]:
     if not isinstance(item, dict):
         return False
 
-    resource_id: object = item.get("id")
-    resource_url: object = item.get("url")
-    resource_type: object = item.get("type")
     return (
-        isinstance(resource_id, str)
-        and isinstance(resource_url, str)
-        and isinstance(resource_type, str)
+        "id" in item
+        and isinstance(item["id"], str)
+        and "url" in item
+        and isinstance(item["url"], str)
+        and "type" in item
+        and isinstance(item["type"], str)
     )
 
 
@@ -93,11 +93,15 @@ async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
         return
 
     await resources.async_get_info()
-    resource_collection: LovelaceResourceStorage = resources
+    await _async_ensure_resource(resources)
+
+
+async def _async_ensure_resource(resources: LovelaceResourceStorage) -> None:
+    """Create the resource if absent or correct its type if already present."""
     existing: LovelaceResource | None = next(
         (
             item
-            for raw_item in resource_collection.async_items()
+            for raw_item in resources.async_items()
             if _is_lovelace_resource(raw_item)
             for item in (raw_item,)
             if item["url"] == FRONTEND_RESOURCE_URL
@@ -105,10 +109,10 @@ async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
         None,
     )
     if existing is None:
-        await resource_collection.async_create_item(
+        await resources.async_create_item(
             {"res_type": FRONTEND_RESOURCE_TYPE, "url": FRONTEND_RESOURCE_URL}
         )
     elif existing["type"] != FRONTEND_RESOURCE_TYPE:
-        await resource_collection.async_update_item(
+        await resources.async_update_item(
             existing["id"], {"res_type": FRONTEND_RESOURCE_TYPE}
         )
