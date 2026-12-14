@@ -31,5 +31,3 @@ Lorsqu'un champ de réponse ou le comportement d'une notification change, mettre
 - Les documents de ce répertoire décrivent les détails techniques et les règles de maintenance.
 - Le contrat de réponse complet n'est pas recopié ici : le dépôt frontend en est la référence partagée.
 - Chaque document d'information possède une version anglaise et une version française. Les deux versions doivent rester cohérentes.
-
-- [Frontend intégré et enregistrement de la ressource Lovelace](FRONTEND.md)
