@@ -8,13 +8,11 @@ from homeassistant.components.lovelace.resources import ResourceStorageCollectio
 from homeassistant.core import HomeAssistant
 
 
-
 async def test_frontend_bundle_is_served_and_registered(hass: HomeAssistant) -> None:
     """The bundle is exposed and registered as a Lovelace module."""
     from homeassistant.setup import async_setup_component
     from ploc_cellar.frontend import (
         FRONTEND_RESOURCE_URL,
-        async_register_lovelace_resource,
         async_setup_frontend,
     )
 
