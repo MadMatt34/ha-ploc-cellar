@@ -29,5 +29,3 @@ When a public response field or notification behavior changes, update the implem
 - Keep protocol details, data semantics, algorithms, lifecycle and test procedures here.
 - Do not duplicate the full service response schema in this repository: the frontend contract documents are the shared reference.
 - Every information document has English and French versions; keep both versions aligned.
-
-- [Bundled frontend and Lovelace resource registration](FRONTEND.md)
