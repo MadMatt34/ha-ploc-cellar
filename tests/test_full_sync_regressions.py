@@ -5,7 +5,6 @@ import asyncio
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
-
 from ploc_cellar.coordinator import PlocCellarCoordinator
 from ploc_cellar.models import Cellar
 
