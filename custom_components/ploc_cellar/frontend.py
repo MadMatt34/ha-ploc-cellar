@@ -23,6 +23,11 @@ async def async_setup_frontend(hass: HomeAssistant) -> None:
         [StaticPathConfig(FRONTEND_RESOURCE_URL, str(bundle_path), True)]
     )
 
+    await async_register_lovelace_resource(hass)
+
+
+async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
+    """Register the card bundle once in the Lovelace resource collection."""
     lovelace_data = hass.data[LOVELACE_DATA]
     if lovelace_data.resource_mode != MODE_STORAGE:
         _LOGGER.warning(
