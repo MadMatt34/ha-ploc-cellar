@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import TypeGuard, TypedDict
 
 from homeassistant.components.http import StaticPathConfig
-from homeassistant.components.lovelace import LOVELACE_DATA
-from homeassistant.components.lovelace.const import MODE_STORAGE
+from homeassistant.components.lovelace.const import LOVELACE_DATA, MODE_STORAGE
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.core import HomeAssistant
 
@@ -14,6 +14,29 @@ _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_RESOURCE_URL = "/ploc_cellar/ploc-cellar-card.js"
 FRONTEND_RESOURCE_TYPE = "module"
+
+
+class LovelaceResource(TypedDict):
+    """Validated shape of a Lovelace resource item."""
+
+    id: str
+    url: str
+    type: str
+
+
+def _is_lovelace_resource(item: object) -> TypeGuard[LovelaceResource]:
+    """Validate the fields used from an untyped Home Assistant resource item."""
+    if not isinstance(item, dict):
+        return False
+
+    resource_id: object = item.get("id")
+    resource_url: object = item.get("url")
+    resource_type: object = item.get("type")
+    return (
+        isinstance(resource_id, str)
+        and isinstance(resource_url, str)
+        and isinstance(resource_type, str)
+    )
 
 
 async def async_setup_frontend(hass: HomeAssistant) -> None:
@@ -50,8 +73,10 @@ async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
     existing = next(
         (
             item
-            for item in resources.async_items()
-            if item.get("url") == FRONTEND_RESOURCE_URL
+            for raw_item in resources.async_items()
+            if _is_lovelace_resource(raw_item)
+            for item in (raw_item,)
+            if item["url"] == FRONTEND_RESOURCE_URL
         ),
         None,
     )
@@ -59,7 +84,7 @@ async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
         await resources.async_create_item(
             {"res_type": FRONTEND_RESOURCE_TYPE, "url": FRONTEND_RESOURCE_URL}
         )
-    elif existing.get("type") != FRONTEND_RESOURCE_TYPE:
+    elif existing["type"] != FRONTEND_RESOURCE_TYPE:
         await resources.async_update_item(
             existing["id"], {"res_type": FRONTEND_RESOURCE_TYPE}
         )
