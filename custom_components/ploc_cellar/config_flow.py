@@ -28,7 +28,7 @@ from .const import (
     MIN_SCAN_INTERVAL_HOURS,
     SUPPORTED_LANGUAGES,
 )
-from .interval import get_scan_interval_hours
+from .interval import get_scan_interval_hours, normalize_scan_interval_hours
 from .language import get_default_ploud_language, get_ploud_language
 from .types import (
     ConfigFlowUserInput,
@@ -191,7 +191,24 @@ class PlocCellarOptionsFlow(OptionsFlowWithReload):
     ) -> config_entries.ConfigFlowResult:
         """Update the integration options."""
         if user_input is not None:
-            validated_input = cast(OptionsFlowInput, user_input)
+            try:
+                interval_hours = normalize_scan_interval_hours(
+                    user_input.get(CONF_SCAN_INTERVAL_HOURS)
+                )
+            except ValueError as err:
+                raise vol.Invalid(str(err)) from err
+
+            language = user_input.get(CONF_LANGUAGE)
+            if not isinstance(language, str) or language not in (
+                *SUPPORTED_LANGUAGES,
+                "auto",
+            ):
+                raise vol.Invalid("Invalid PLOUD language")
+
+            validated_input: OptionsFlowInput = {
+                CONF_SCAN_INTERVAL_HOURS: interval_hours,
+                CONF_LANGUAGE: language,
+            }
             return self.async_create_entry(title="", data=validated_input)
 
         current_interval = get_scan_interval_hours(self.config_entry.options)
