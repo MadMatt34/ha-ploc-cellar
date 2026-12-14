@@ -137,7 +137,7 @@ def test_sync_websocket_subscription_is_scoped_and_sends_no_inventory_data(
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         config_entries=SimpleNamespace(async_get_entry=entries.get),
     )
     connected: dict[str, list[Any]] = {}
@@ -213,7 +213,7 @@ def test_sync_websocket_subscription_rejects_unloaded_entry() -> None:
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         config_entries=SimpleNamespace(async_get_entry=lambda _entry_id: None),
     )
     asyncio.run(async_setup(hass, {}))
@@ -288,7 +288,7 @@ def test_inventory_service_dispatches_to_the_selected_config_entry() -> None:
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         async_add_executor_job=add_executor_job,
         config_entries=SimpleNamespace(async_get_entry=entries.get),
     )
@@ -335,7 +335,7 @@ def test_services_reject_missing_wrong_or_unloaded_entries(entry: object) -> Non
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         config_entries=SimpleNamespace(async_get_entry=lambda entry_id: entry),
     )
     asyncio.run(async_setup(hass, {}))
