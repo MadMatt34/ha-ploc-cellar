@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from pathlib import Path
-from typing import TypedDict, TypeGuard
+from typing import Protocol, TypedDict, TypeGuard
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.lovelace import LovelaceData
@@ -17,9 +18,6 @@ _LOGGER = logging.getLogger(__name__)
 FRONTEND_RESOURCE_URL = "/ploc_cellar/ploc-cellar-card.js"
 FRONTEND_RESOURCE_TYPE = "module"
 
-# Home Assistant declares this key as HassKey[LovelaceData] in
-# lovelace.const. Re-declare the same typed key locally because that module's
-# TYPE_CHECKING-only circular import leaves the exported key unknown to Pyright.
 LOVELACE_DATA: HassKey[LovelaceData] = HassKey("lovelace")
 
 
@@ -31,15 +29,31 @@ class LovelaceResource(TypedDict):
     type: str
 
 
+class LovelaceResourceStorage(Protocol):
+    """Precisely typed interface for Home Assistant's resource collection."""
+
+    def async_items(self) -> Iterable[object]:
+        """Return the stored resource items."""
+
+    async def async_create_item(self, data: dict[str, str]) -> object:
+        """Create a resource item."""
+
+    async def async_update_item(
+        self, item_id: str, updates: dict[str, str]
+    ) -> object:
+        """Update a resource item."""
+
+
 def _is_lovelace_resource(item: object) -> TypeGuard[LovelaceResource]:
     """Validate the fields used from a Lovelace resource item."""
     if not isinstance(item, dict):
         return False
 
+    resource: dict[object, object] = item
     return (
-        isinstance(item.get("id"), str)
-        and isinstance(item.get("url"), str)
-        and isinstance(item.get("type"), str)
+        isinstance(resource.get("id"), str)
+        and isinstance(resource.get("url"), str)
+        and isinstance(resource.get("type"), str)
     )
 
 
@@ -74,10 +88,11 @@ async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
         return
 
     await resources.async_get_info()
+    resource_collection: LovelaceResourceStorage = resources
     existing: LovelaceResource | None = next(
         (
             item
-            for raw_item in resources.async_items()
+            for raw_item in resource_collection.async_items()
             if _is_lovelace_resource(raw_item)
             for item in (raw_item,)
             if item["url"] == FRONTEND_RESOURCE_URL
@@ -85,10 +100,10 @@ async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
         None,
     )
     if existing is None:
-        await resources.async_create_item(
+        await resource_collection.async_create_item(
             {"res_type": FRONTEND_RESOURCE_TYPE, "url": FRONTEND_RESOURCE_URL}
         )
     elif existing["type"] != FRONTEND_RESOURCE_TYPE:
-        await resources.async_update_item(
+        await resource_collection.async_update_item(
             existing["id"], {"res_type": FRONTEND_RESOURCE_TYPE}
         )
