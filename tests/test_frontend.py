@@ -1,6 +1,7 @@
 """Tests for the bundled Ploc Cellar Lovelace frontend."""
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -75,14 +76,14 @@ def resource_collection(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-async def test_frontend_bundle_is_served_and_registered(
+def test_frontend_bundle_is_served_and_registered(
     resource_collection: None,
 ) -> None:
     """The bundle is exposed and registered as a Lovelace module."""
     resources = _ResourceStorageCollection()
     hass = _hass(resources)
 
-    await frontend.async_setup_frontend(hass)
+    asyncio.run(frontend.async_setup_frontend(hass))
 
     bundle_path = (
         Path(__file__).parents[1]
@@ -98,7 +99,7 @@ async def test_frontend_bundle_is_served_and_registered(
     assert resources.items[0]["type"] == "module"
 
 
-async def test_frontend_resource_registration_is_idempotent(
+def test_frontend_resource_registration_is_idempotent(
     resource_collection: None,
 ) -> None:
     """Repeated setup reuses the existing Lovelace resource."""
@@ -108,13 +109,13 @@ async def test_frontend_resource_registration_is_idempotent(
     await frontend.async_setup_frontend(hass)
     first_id = resources.items[0]["id"]
 
-    await frontend.async_register_lovelace_resource(hass)
+    asyncio.run(frontend.async_register_lovelace_resource(hass))
 
     assert len(resources.items) == 1
     assert resources.items[0]["id"] == first_id
 
 
-async def test_frontend_resource_registration_corrects_resource_type(
+def test_frontend_resource_registration_corrects_resource_type(
     resource_collection: None,
 ) -> None:
     """An existing URL with the wrong type is corrected in place."""
