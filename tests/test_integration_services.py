@@ -8,6 +8,8 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from homeassistant.components.lovelace import LOVELACE_DATA
+from homeassistant.components.lovelace.const import MODE_YAML
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from ploc_cellar import (
@@ -47,6 +49,11 @@ class _HTTP:
 
     def __init__(self) -> None:
         self.views: list[Any] = []
+        self.static_paths: list[Any] = []
+
+    async def async_register_static_paths(self, paths: list[Any]) -> None:
+        """Record static paths registered by the integration."""
+        self.static_paths.extend(paths)
 
     def register_view(self, view: Any) -> None:
         self.views.append(view)
@@ -69,6 +76,11 @@ class _Services:
         self.handlers[service] = handler
 
 
+def _hass_data() -> dict[Any, Any]:
+    """Build the minimum HA data store, with Lovelace in YAML resource mode."""
+    return {LOVELACE_DATA: SimpleNamespace(resource_mode=MODE_YAML)}
+
+
 def _hass(coordinator: _Coordinator) -> SimpleNamespace:
     """Build the minimum HA service/config-entry surface."""
     entry = SimpleNamespace(
@@ -85,7 +97,7 @@ def _hass(coordinator: _Coordinator) -> SimpleNamespace:
     return SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         executor_calls=executor_calls,
         async_add_executor_job=add_executor_job,
         config_entries=SimpleNamespace(
