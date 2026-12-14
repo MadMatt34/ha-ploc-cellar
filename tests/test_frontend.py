@@ -7,7 +7,6 @@ from types import SimpleNamespace
 import pytest
 from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.components.lovelace.const import MODE_STORAGE
-
 from ploc_cellar import frontend
 
 
