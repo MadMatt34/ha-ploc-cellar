@@ -7,16 +7,16 @@ from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.core import HomeAssistant
 
-from ploc_cellar.frontend import (
-    FRONTEND_RESOURCE_URL,
-    async_register_lovelace_resource,
-    async_setup_frontend,
-)
 
 
 async def test_frontend_bundle_is_served_and_registered(hass: HomeAssistant) -> None:
     """The bundle is exposed and registered as a Lovelace module."""
     from homeassistant.setup import async_setup_component
+    from ploc_cellar.frontend import (
+        FRONTEND_RESOURCE_URL,
+        async_register_lovelace_resource,
+        async_setup_frontend,
+    )
 
     assert await async_setup_component(hass, "lovelace", {})
     await async_setup_frontend(hass)
@@ -44,6 +44,13 @@ async def test_frontend_resource_registration_is_idempotent(
     hass: HomeAssistant,
 ) -> None:
     """Repeated setup reuses the same Lovelace resource."""
+    from homeassistant.setup import async_setup_component
+    from ploc_cellar.frontend import (
+        FRONTEND_RESOURCE_URL,
+        async_register_lovelace_resource,
+        async_setup_frontend,
+    )
+
     assert await async_setup_component(hass, "lovelace", {})
     await async_setup_frontend(hass)
     resources = hass.data[LOVELACE_DATA].resources
