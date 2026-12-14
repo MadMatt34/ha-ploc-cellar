@@ -34,14 +34,17 @@ class LovelaceResourceStorage(Protocol):
 
     def async_items(self) -> Iterable[object]:
         """Return the stored resource items."""
+        ...
 
     async def async_create_item(self, data: dict[str, str]) -> object:
         """Create a resource item."""
+        ...
 
     async def async_update_item(
         self, item_id: str, updates: dict[str, str]
     ) -> object:
         """Update a resource item."""
+        ...
 
 
 def _is_lovelace_resource(item: object) -> TypeGuard[LovelaceResource]:
@@ -49,11 +52,13 @@ def _is_lovelace_resource(item: object) -> TypeGuard[LovelaceResource]:
     if not isinstance(item, dict):
         return False
 
-    resource: dict[object, object] = item
+    resource_id: object = item.get("id")
+    resource_url: object = item.get("url")
+    resource_type: object = item.get("type")
     return (
-        isinstance(resource.get("id"), str)
-        and isinstance(resource.get("url"), str)
-        and isinstance(resource.get("type"), str)
+        isinstance(resource_id, str)
+        and isinstance(resource_url, str)
+        and isinstance(resource_type, str)
     )
 
 
