@@ -7,18 +7,14 @@ from typing import TypedDict, TypeGuard
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.lovelace import LovelaceData
-from homeassistant.components.lovelace.const import MODE_STORAGE
+from homeassistant.components.lovelace.const import LOVELACE_DATA, MODE_STORAGE
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.core import HomeAssistant
-from homeassistant.util.hass_dict import HassKey
 
 _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_RESOURCE_URL = "/ploc_cellar/ploc-cellar-card.js"
 FRONTEND_RESOURCE_TYPE = "module"
-
-# The partial typing overlay does not expose Lovelace's typed data key.
-LOVELACE_DATA: HassKey[LovelaceData] = HassKey("lovelace")
 
 
 class LovelaceResource(TypedDict):
