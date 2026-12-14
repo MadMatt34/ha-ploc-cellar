@@ -5,7 +5,6 @@ import asyncio
 from types import SimpleNamespace
 
 import pytest
-
 from ploc_cellar.config_flow import PlocCellarOptionsFlow
 from ploc_cellar.const import (
     CONF_LANGUAGE,
@@ -18,7 +17,9 @@ from ploc_cellar.interval import (
 )
 
 
-@pytest.mark.parametrize(("value", "expected"), [(1.0, 1), (3.0, 3), (24.0, 24), (3, 3)])
+@pytest.mark.parametrize(
+    ("value", "expected"), [(1.0, 1), (3.0, 3), (24.0, 24), (3, 3)]
+)
 def test_whole_number_interval_is_normalized_to_int(
     value: object, expected: int
 ) -> None:
@@ -29,7 +30,9 @@ def test_whole_number_interval_is_normalized_to_int(
     assert type(result) is int
 
 
-@pytest.mark.parametrize("value", [0.0, 25.0, 3.5, True, False, "3", float("nan"), float("inf")])
+@pytest.mark.parametrize(
+    "value", [0.0, 25.0, 3.5, True, False, "3", float("nan"), float("inf")]
+)
 def test_invalid_interval_cannot_be_normalized(value: object) -> None:
     """Fractional, out-of-range and non-numeric values are rejected."""
     with pytest.raises(ValueError):
