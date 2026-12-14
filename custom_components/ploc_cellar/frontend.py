@@ -7,14 +7,18 @@ from typing import TypedDict, TypeGuard
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.components.lovelace import LovelaceData
-from homeassistant.components.lovelace.const import LOVELACE_DATA, MODE_STORAGE
+from homeassistant.components.lovelace.const import MODE_STORAGE
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.core import HomeAssistant
+from homeassistant.util.hass_dict import HassKey
 
 _LOGGER = logging.getLogger(__name__)
 
 FRONTEND_RESOURCE_URL = "/ploc_cellar/ploc-cellar-card.js"
 FRONTEND_RESOURCE_TYPE = "module"
+
+# The partial typing overlay does not expose Lovelace's typed data key.
+LOVELACE_DATA: HassKey[LovelaceData] = HassKey("lovelace")
 
 
 class LovelaceResource(TypedDict):
@@ -26,7 +30,7 @@ class LovelaceResource(TypedDict):
 
 
 def _is_lovelace_resource(item: object) -> TypeGuard[LovelaceResource]:
-    """Validate the fields used from an untyped Lovelace resource item."""
+    """Validate the fields used from a Lovelace resource item."""
     if not isinstance(item, dict):
         return False
 
@@ -49,7 +53,6 @@ async def async_setup_frontend(hass: HomeAssistant) -> None:
 
 async def async_register_lovelace_resource(hass: HomeAssistant) -> None:
     """Register the card bundle once in the Lovelace resource collection."""
-    # Use Home Assistant's typed HassKey to retain the LovelaceData type.
     lovelace_data: LovelaceData = hass.data[LOVELACE_DATA]
     if lovelace_data.resource_mode != MODE_STORAGE:
         _LOGGER.warning(
