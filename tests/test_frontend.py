@@ -106,7 +106,7 @@ def test_frontend_resource_registration_is_idempotent(
     resources = _ResourceStorageCollection()
     hass = _hass(resources)
 
-    await frontend.async_setup_frontend(hass)
+    asyncio.run(frontend.async_setup_frontend(hass))
     first_id = resources.items[0]["id"]
 
     asyncio.run(frontend.async_register_lovelace_resource(hass))
@@ -124,7 +124,7 @@ def test_frontend_resource_registration_corrects_resource_type(
     )
     hass = _hass(resources)
 
-    await frontend.async_register_lovelace_resource(hass)
+    asyncio.run(frontend.async_register_lovelace_resource(hass))
 
     assert resources.items == [
         {
