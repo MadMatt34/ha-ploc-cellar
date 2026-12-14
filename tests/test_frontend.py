@@ -6,7 +6,6 @@ from pathlib import Path
 from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.core import HomeAssistant
-from homeassistant.setup import async_setup_component
 
 from ploc_cellar.frontend import (
     FRONTEND_RESOURCE_URL,
@@ -17,6 +16,8 @@ from ploc_cellar.frontend import (
 
 async def test_frontend_bundle_is_served_and_registered(hass: HomeAssistant) -> None:
     """The bundle is exposed and registered as a Lovelace module."""
+    from homeassistant.setup import async_setup_component
+
     assert await async_setup_component(hass, "lovelace", {})
     await async_setup_frontend(hass)
 
