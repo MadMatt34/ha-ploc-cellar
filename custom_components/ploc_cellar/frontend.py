@@ -20,7 +20,7 @@ async def async_setup_frontend(hass: HomeAssistant) -> None:
     """Serve the bundled frontend and register its Lovelace resource."""
     bundle_path = Path(__file__).parent / "www" / "ploc-cellar-card.js"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(FRONTEND_RESOURCE_URL, str(bundle_path), True)]
+        [StaticPathConfig(FRONTEND_RESOURCE_URL, str(bundle_path), False)]
     )
 
     await async_register_lovelace_resource(hass)
