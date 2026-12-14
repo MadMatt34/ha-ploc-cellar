@@ -452,13 +452,12 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
         self._force_full_sync = True
         self._sync_trigger = "forced_full"
         try:
-            while self._force_full_sync:
-                await self.async_refresh()
-                if not self.last_update_success:
-                    raise HomeAssistantError(
-                        translation_domain=DOMAIN,
-                        translation_key="sync_failed",
-                    ) from self.last_exception
+            await self.async_refresh()
+            if not self.last_update_success or self._force_full_sync:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN,
+                    translation_key="sync_failed",
+                ) from self.last_exception
             return self.data
         finally:
             self._sync_trigger = "recurring"
