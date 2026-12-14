@@ -14,17 +14,31 @@ from .const import (
 )
 
 
+def normalize_scan_interval_hours(value: object) -> int:
+    """Validate and normalize a whole-number interval in hours."""
+    if isinstance(value, bool):
+        raise ValueError("Synchronization interval must be a whole number")
+
+    if isinstance(value, int):
+        hours = value
+    elif isinstance(value, float) and value.is_integer():
+        hours = int(value)
+    else:
+        raise ValueError("Synchronization interval must be a whole number")
+
+    if not MIN_SCAN_INTERVAL_HOURS <= hours <= MAX_SCAN_INTERVAL_HOURS:
+        raise ValueError("Synchronization interval is outside the supported range")
+
+    return hours
+
+
 def get_scan_interval_hours(options: Mapping[str, object]) -> int:
     """Return a validated interval in hours, migrating legacy minute values."""
     if CONF_SCAN_INTERVAL_HOURS in options:
-        raw_hours = options[CONF_SCAN_INTERVAL_HOURS]
-        if (
-            isinstance(raw_hours, int)
-            and not isinstance(raw_hours, bool)
-            and MIN_SCAN_INTERVAL_HOURS <= raw_hours <= MAX_SCAN_INTERVAL_HOURS
-        ):
-            return raw_hours
-        return DEFAULT_SCAN_INTERVAL_HOURS
+        try:
+            return normalize_scan_interval_hours(options[CONF_SCAN_INTERVAL_HOURS])
+        except ValueError:
+            return DEFAULT_SCAN_INTERVAL_HOURS
 
     # Older releases stored the interval as minutes under CONF_SCAN_INTERVAL.
     # Round to the nearest whole hour (half hours round up) for the new selector.

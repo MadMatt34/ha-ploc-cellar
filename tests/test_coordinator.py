@@ -281,8 +281,8 @@ def test_manual_partial_sync_reports_failed_refresh() -> None:
     assert coordinator._sync_trigger == "recurring"
 
 
-def test_manual_full_sync_retries_until_complete_snapshot() -> None:
-    """The full-sync request remains active until the coordinator commits it."""
+def test_manual_full_sync_finishes_after_one_complete_snapshot() -> None:
+    """The full-sync request returns after one committed complete snapshot."""
     coordinator = object.__new__(PlocCellarCoordinator)
     coordinator._force_full_sync = True
     coordinator._sync_trigger = "recurring"
