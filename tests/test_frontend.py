@@ -97,7 +97,7 @@ def test_frontend_bundle_is_served_and_registered(
     assert bundle_path.is_file()
     assert len(hass.http.static_paths) == 1
     static_path = hass.http.static_paths[0]
-    assert static_path.url == frontend.FRONTEND_RESOURCE_URL
+    assert static_path.url_path == frontend.FRONTEND_RESOURCE_URL
     assert static_path.path == str(bundle_path)
     assert static_path.cache_headers is False
     assert len(resources.items) == 1
