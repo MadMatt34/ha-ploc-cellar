@@ -23,7 +23,7 @@ Frontend sources are maintained in a separate private repository, but the compil
 
 Each config entry owns its account activation data, coordinator, persistent inventory, synchronization cursor and private image cache. Multiple entries are supported; state must never leak between accounts.
 
-The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the entry's device identity.
+The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry.
 
 ## Authentication boundary
 
@@ -41,7 +41,7 @@ The concrete endpoints and private request/signature details are intentionally t
 
 A coordinator refresh can be initiated by the configured interval, the differential-sync button, or the full-sync button.
 
-The polling interval is configured in whole hours, from 1 to 24 hours (6 hours by default). Existing minute-based options are converted to the nearest whole hour on first use; the new setting is stored under a separate option key to avoid interpreting an old minute value as hours.
+The polling interval is configured in whole hours, from 1 to 24 hours (6 hours by default). Only the `scan_interval_hours` option is read. Older minute-based `scan_interval` values are ignored and are not converted; when the hour-based option is absent or invalid, the six-hour default is used.
 
 - Differential synchronization requests changes since the persisted PLOUD cursor.
 - Full synchronization requests a complete snapshot and rebuilds the candidate inventory.
