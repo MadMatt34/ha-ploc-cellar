@@ -102,8 +102,9 @@ Top-level response fields:
 
 - A `RackItem` represents one physical rack position. It is occupied when `wine_id` is not `null`; otherwise it is empty.
 - An occupied `RackItem` represents one physical bottle. Do not infer physical bottle count from `Wine.bottles`.
-- `Wine.bottles` and `Wine.effective_stock` represent reconstructed stock and may be `null` until the Orders snapshot is complete.
-- `Wine.ploud_bottles` is the raw PLOUD stock value and is informational only.
+- In this public service response contract, `Wine.bottles` is the response field for reconstructed stock; it may be `null` until the Orders snapshot is complete. This public field must not be confused with the internal backend model attribute `Wine.bottles`, which retains the raw PLOUD quantity.
+- `Wine.effective_stock` also represents reconstructed stock and may be `null` until the Orders snapshot is complete.
+- `Wine.ploud_bottles` exposes the raw PLOUD stock value in the service response and is informational only.
 - Wine location coordinates (`row`, `column`) may be `null`; consumers must handle missing coordinates.
 - Wine characteristics can be `null`; the frontend must not assume that appellation, color, region, vintage or bottle format is always present.
 - `Wine.meals` is the raw nullable PLOUD `ml` integer bitmask for food-pairing associations. The backend always provides this field; its value may be `null`. The frontend decodes known flags and ignores unknown bits for display.
