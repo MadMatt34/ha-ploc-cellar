@@ -229,7 +229,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up all inventory and diagnostic sensors on the cellar device."""
     coordinator = entry.runtime_data
-    identity = get_entity_identity(hass, entry)
+    identity = get_entity_identity(entry)
     entities: list[SensorEntity] = [
         PlocCellarMetricSensor(coordinator, description, identity)
         for description in SENSOR_DESCRIPTIONS
