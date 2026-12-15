@@ -22,14 +22,14 @@ from ploc_cellar.sensor import (
 
 
 def _identity() -> PlocCellarEntityIdentity:
-    """Build a legacy identity for direct entity tests."""
+    """Build a per-entry identity for direct entity tests."""
     return PlocCellarEntityIdentity(
         device_info=DeviceInfo(
-            identifiers={("ploc_cellar", "ploc_cellar")},
+            identifiers={("ploc_cellar", "test-device")},
             translation_key="cellar",
             manufacturer="PLOC",
         ),
-        unique_id_suffix=None,
+        unique_id_suffix="test-device",
     )
 
 
@@ -149,7 +149,7 @@ def test_metric_sensor_exposes_value_and_remains_available() -> None:
 
     assert sensor.native_value == 0
     assert sensor.available is True
-    assert sensor.unique_id == SENSOR_DESCRIPTIONS[0].unique_id
+    assert sensor.unique_id == f"{SENSOR_DESCRIPTIONS[0].unique_id}_test-device"
     assert sensor.entity_id is None
 
 
@@ -191,7 +191,7 @@ def test_sensor_platform_sets_up_all_fourteen_entities(
     monkeypatch.setattr(
         sensor_module,
         "get_entity_identity",
-        lambda hass, config_entry: _identity(),
+        lambda config_entry: _identity(),
     )
     added: list[object] = []
 
