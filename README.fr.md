@@ -163,7 +163,7 @@ La réponse retourne les totaux et diagnostics globaux, les casiers et emplaceme
 
 ### - 📡 Événement de notification après la synchronisation
 
-Après validation, enregistrement et activation du nouvel inventaire, l'intégration émet l'évènement `ploc_cellar_sync_completed` pour les automatisations.\
+Après validation, enregistrement et activation du nouvel inventaire, l'intégration émet l'événement `ploc_cellar_sync_completed` pour les automatisations.\
 L'événement contient l'identifiant de l'entrée, la date de dernière synchronisation, le déclencheur, le type réel de synchronisation, les identifiants des objets modifiés et les compteurs.
 
 > [!IMPORTANT]
@@ -221,7 +221,7 @@ La **fiche détaillée du vin** est ouverte depuis une sélection dans l'inventa
 1. Ajouter une carte Ploc Cellar depuis le sélecteur de cartes du tableau de bord.
 2. Choisir l'entrée d'intégration souhaitée, et éventuellement un titre de carte.
 
-### - 📊 Édition de la carte 'Vue d'ensemble' (`custom:ploc-cellar-card`)
+### - 📊 Édition de la carte "Vue d'ensemble" (`custom:ploc-cellar-card`)
 
 L'éditeur Vue d'ensemble regroupe l'occupation, les diagnostics et les statistiques dans des sections dépliables. Les diagnostics et les statistiques possèdent chacun des options dépendantes, affichées uniquement lorsque la fonctionnalité correspondante est activée.
 
@@ -314,7 +314,7 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 ## 🧪 Évolutions et versions futures
 
 - Prendre en compte les différents formats de casiers possibles, autre que grille.
-- Etablir des statistiques par casier.
+- Établir des statistiques par casier.
 - Consommation de bouteille depuis Home Assistant (sortie de stock).
 - Données de diagnostics anonymisées.
 - Autres ? À vous de proposer...
@@ -339,7 +339,7 @@ Les documents suivants décrivent l'architecture interne, le traitement des donn
 
 ## ⚖️ Licence
 
-Ce projet est sous **Licence MIT** ; voir le fichier [LICENSE](LICENSE) pour les détails.
+Ce projet est sous **licence MIT** ; voir le fichier [LICENSE](LICENSE) pour les détails.
 
 ---
 
