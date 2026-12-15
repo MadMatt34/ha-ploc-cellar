@@ -12,7 +12,7 @@
 [❗ README in ENGLISH 🇬🇧 ❗](README.md)
 
 Intégration personnalisée pour Home Assistant permettant de consulter une cave [PLOC](https://www.ploc.co/) synchronisée avec [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), sans possibilité de la modifier.\
-L'intégration fournit également les cartes pour affichage dans le tableau de bord Home Assistant (Frontend Lovelace).\
+L'intégration fournit également des cartes Lovelace à utiliser dans les tableaux de bord Home Assistant.\
 ❤️🍷
 
 ---
@@ -118,8 +118,8 @@ Chaque entrée crée un appareil **Ploc Cellar** distinct contenant des boutons,
 
 ### - ▶️ Boutons de synchronisation
 
-- Le bouton de **synchronisation complète** demande une copie complète et reconstruit l'inventaire local.
-- Le bouton de **synchronisation différentielle** applique les changements depuis la dernière synchronisation réussie. 
+- Le bouton de **synchronisation complète** lance une synchronisation complète et reconstruit l'inventaire local.
+- Le bouton de **synchronisation différentielle** récupère les modifications intervenues depuis la dernière synchronisation réussie. 
 
 [<picture>
    <img src='docs/screenshots/buttons.fr.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
@@ -155,7 +155,7 @@ data:
   color: rouge
 ```
 
-La réponse retourne les totaux et diagnostics globaux, les casiers et emplacements, les vins correspondants à la recherche, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` et `last_sync`.
+La réponse fournit les totaux et les diagnostics globaux, les casiers et emplacements, les vins correspondant à la recherche, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` et `last_sync`.
 
 > [!NOTE]
 > La documentation technique [contrat backend](docs/BACKEND_CONTRACT.fr.md) décrit les champs.\
@@ -177,7 +177,7 @@ L'événement contient l'identifiant de l'entrée, la date de dernière synchron
 
 **Synthèse, analyses et statistiques de la cave** : stock physique et reconstitué, occupation des casiers, diagnostics du stock et graphiques de répartition par couleur, région, appellation, millésime et format de bouteille.\
 Les graphiques couvrent les références de vins connues ; les emplacements occupés dont le vin n'est pas résolu restent inclus dans les totaux physiques globaux et sont signalés séparément.\
-La sélection d'un diagnostic en anomalie ouvre la liste des vins concernés.
+En sélectionnant une anomalie dans les diagnostics, vous accédez à la liste des vins concernés.
 
 | Stock | Diagnostics | Statistiques |
 | :--: | :--: | :--: |
@@ -204,7 +204,7 @@ Sur les écrans de taille réduite, le plan passe automatiquement en grille comp
 
 ### - 🍷 Fiche vin
 
-La **fiche détaillée du vin** est ouverte depuis une sélection dans l'inventaire, dans la liste des anomalies, ou dans un emplacement de casier. Elle présente des sections pour les caractéristiques, les accords mets-vins, les commentaires, les emplacements, et le stock.
+La **fiche détaillée du vin** est ouverte depuis une sélection dans l'inventaire, dans la liste des anomalies, ou dans un emplacement de casier. Elle regroupe les caractéristiques du vin, les accords mets-vins, les commentaires, les emplacements et les informations de stock.
 
 > [!NOTE]
 > Les mouvements de stock disposent d'une sous-section dédiée permettant d'identifier les anomalies. Un indicateur visible apparaît en cas d'anomalie identifiée.\
@@ -249,7 +249,7 @@ L'éditeur Casier regroupe les réglages généraux, le format de sélection du 
 
 ## 🔄 Actualisation automatique
 
-Les cartes chargent l'inventaire à leur initialisation puis s'actualisent après une synchronisation réussie. Aucun polling, rafraîchissement manuel ou identifiant d'entité n'est nécessaire. Chaque carte reçoit uniquement les mises à jour correspondant au compte sélectionné. Le frontend s'appuie sur la commande WebSocket `ploc_cellar/subscribe_sync`. Accessible aux utilisateurs non administrateurs, elle limite les notifications à l'entrée de configuration sélectionnée ; l'événement public `ploc_cellar_sync_completed` reste disponible pour les automatisations administrateur.
+Les cartes chargent l'inventaire à leur initialisation, puis s'actualisent après chaque synchronisation réussie. Aucun polling, rafraîchissement manuel ou identifiant d'entité n'est nécessaire. Chaque carte ne reçoit que les mises à jour de l'entrée sélectionnée. Le frontend utilise la commande WebSocket `ploc_cellar/subscribe_sync`, accessible également aux utilisateurs non administrateurs et limitée à l'entrée de configuration sélectionnée. L'événement public `ploc_cellar_sync_completed` reste disponible pour les automatisations administrateur.
 
 > [!IMPORTANT]
 > Les cartes communiquent uniquement avec Home Assistant. Elles ne se connectent pas à PLOUD et ne stockent aucun identifiant PLOC.
