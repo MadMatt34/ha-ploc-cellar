@@ -1,6 +1,6 @@
 # Ploc Cellar - Home Assistant Integration
 
-![HA Monitoring for Home Assistant](docs/banner.png)
+![Ploc Cellar for Home Assistant](docs/banner.png)
 
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-blue.svg)](https://www.home-assistant.io/)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Default-blue)](https://github.com/hacs/default)
@@ -38,7 +38,6 @@ The integration also provides cards for display on the Home Assistant dashboard 
 ## 📋 Requirements
 
 - [x] Home Assistant 2026.11.0 or newer.
-- [x] Python 3.14.2 or newer, as required by Home Assistant 2026.11.0.
 - [x] An account created with [PLOC](https://www.ploc.co/).
 - [x] A wine cellar created and managed through the [PLOC](https://www.ploc.co/) application.
 - [x] The cellar synchronized with [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).
@@ -48,6 +47,9 @@ The integration also provides cards for display on the Home Assistant dashboard 
 
 ## 🧩 Installation
 
+> [!NOTE]
+> The installation package includes the backend integration and the dashboard frontend cards.
+
 ### - Option 1: Installation through the Marketplace (📌 recommended)
 
 1. Open the **Ploc Cellar** integration in the Home Assistant **Marketplace**.\
@@ -56,8 +58,6 @@ The integration also provides cards for display on the Home Assistant dashboard 
 
 ### - Option 2: Manual installation
 
-- *Backend manual installation*
-
 1. Download the latest **Release** from this repository.
 2. Copy the `custom_components/ploc_cellar` folder into `/config/custom_components/`.
 3. Restart Home Assistant so that the new integration is detected.
@@ -65,22 +65,6 @@ The integration also provides cards for display on the Home Assistant dashboard 
    [![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
 5. Click **Add integration** (bottom right).
 6. Search for **Ploc Cellar**, select it, then follow the integration's initial setup steps.
-
-- *Frontend manual installation*
-
-1. Download `custom_components/ploc_cellar/www/ploc-cellar-card.js` from this repository.
-2. Copy this file to `/config/www/community/ha-ploc-cellar/`.
-3. Go to **Settings** → **Dashboards**.\
-   Click the ⋮ menu (top right), then select **Resources**.\
-   [![Open your Home Assistant instance and show your dashboard resources.](https://my.home-assistant.io/badges/lovelace_resources.svg)](https://my.home-assistant.io/redirect/lovelace_resources/)
-4. Click **Add resource** (bottom right).
-5. Enter the **URL** `/ploc_cellar/ploc-cellar-card.js`.\
-   Select **JavaScript module**.\
-   Then click **Create**.
-6. Proceed to the configuration steps.
-
-> [!NOTE]
-> In case of a manuel installation, when updating, replace the JavaScript file and add or increment the version in the resource URL (for example, `?v=2.0.0`) so that the browser loads the new version.
 
 <!-- ha-marketplace:exclude-end -->
 ---
@@ -343,12 +327,17 @@ Find this integration useful? Add a ⭐ to the project on GitHub!
 
 ## 📚 Additional technical documentation
 
-- [Technical documentation index](docs/README.md)
-- [Backend architecture and lifecycle](docs/ARCHITECTURE.md)
-- [Inventory algorithms](docs/ALGORITHMS.md)
-- [PLOUD field mapping](docs/PLOUD_FIELD_MAPPING.md)
-- [Test strategy](docs/TESTS.md)
-- [Backend/frontend compatibility and release policy](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/COMPATIBILITY_AND_RELEASES.md)
+The following documents describe the internal architecture, data processing, frontend integration and maintenance of Ploc Cellar.
+
+- [**Technical documentation index**](docs/README.md) — Overview of all technical documentation.
+- [**Backend architecture and lifecycle**](docs/ARCHITECTURE.md) — Component responsibilities, configuration-entry isolation, authentication, synchronization and persistent storage.
+- [**Inventory algorithms**](docs/ALGORITHMS.md) — Stock reconstruction, diagnostics, synchronization rules and data integrity.
+- [**PLOUD field mapping**](docs/PLOUD_FIELD_MAPPING.md) — Mapping between PLOUD data and the local inventory model.
+- [**Backend contract**](docs/BACKEND_CONTRACT.md) — Inventory response, synchronization events and frontend WebSocket notifications.
+- [**Lovelace frontend integration**](docs/FRONTEND.md) — Bundled JavaScript, resource registration and frontend distribution.
+- [**Compatibility and release policy**](docs/COMPATIBILITY_AND_RELEASES.md) — Backend/frontend compatibility, versioning and release procedure.
+- [**Development and validation**](docs/DEVELOPMENT.md) — Development workflow, CI responsibilities and bundle generation.
+- [**Test strategy**](docs/TESTS.md) — Test organization, local commands and validation coverage.
 
 ---
 

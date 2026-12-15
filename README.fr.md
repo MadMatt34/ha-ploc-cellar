@@ -1,6 +1,6 @@
 # Ploc Cellar - Intégration pour Home Assistant
 
-![HA Monitoring for Home Assistant](docs/banner.png)
+![Ploc Cellar for Home Assistant](docs/banner.png)
 
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-blue.svg)](https://www.home-assistant.io/)
 [![Marketplace](https://img.shields.io/badge/Marketplace-Default-blue)](https://github.com/hacs/default)
@@ -21,7 +21,7 @@ L'intégration fournit également les cartes pour affichage dans le tableau de b
 
 - [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) reste le référentiel ; l'**intégration fonctionne en lecture seule** et n'envoie aucune modification de cave. Toute opération de création et de gestion de cave est à réaliser depuis l'application [PLOC](https://www.ploc.co/).
 - **Plusieurs comptes** [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) sont acceptés et sont indépendants les uns des autres.
-- A la suite du premier import complet, les **synchronisations sont incrémentales**.
+- À la suite du premier import complet, les **synchronisations sont incrémentales**.
 - **Quatorze capteurs** d'inventaire, de casiers et de diagnostic.
 - **Deux boutons** sur l'appareil Ploc Cellar permettent la synchronisation différentielle ou complète à la demande.
 - **Inventaire détaillé** accessible à la demande avec l'action `ploc_cellar.get_inventory`.
@@ -37,8 +37,7 @@ L'intégration fournit également les cartes pour affichage dans le tableau de b
 
 ## 📋 Prérequis
 
-- [x] Home Assistant 2026.10.4 ou version ultérieure.
-- [x] Python 3.14.2 ou version ultérieure, conformément aux prérequis de Home Assistant 2026.10.4.
+- [x] Home Assistant 2026.11.0 ou version ultérieure.
 - [x] Compte créé dans [PLOC](https://www.ploc.co/)
 - [x] Cave créée et gérée depuis l'application [PLOC](https://www.ploc.co/)
 - [x] Cave synchronisée avec [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser)
@@ -48,6 +47,9 @@ L'intégration fournit également les cartes pour affichage dans le tableau de b
 
 ## 🧩 Installation
 
+> [!NOTE]
+> Le package d'installation comprend l'intégration backend et les cartes frontend du tableau de bord.
+
 ### - Option 1 : Installation via Marketplace (📌 recommandée)
 
 1. Ouvrir l'intégration **Ploc Cellar** dans la **Marketplace** de Home Assistant\
@@ -56,8 +58,6 @@ L'intégration fournit également les cartes pour affichage dans le tableau de b
 
 ### - Option 2 : Installation manuelle
 
-- *Installer manuellement le backend*
-
 1. Télécharger la dernière **Release** de ce dépôt.
 2. Copier le dossier `custom_components/ploc_cellar` dans `/config/custom_components/`.
 3. Redémarrer Home Assistant pour faire détecter la nouvelle intégration.
@@ -65,22 +65,6 @@ L'intégration fournit également les cartes pour affichage dans le tableau de b
    [![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
 5. Cliquer sur **Ajouter une intégration** (en bas à droite).
 6. Rechercher **Ploc Cellar** et le sélectionner, puis suivre les étapes de la première configuration de l'intégration.
-
-- *Installer manuellement le frontend*
-
-1. Télécharger `custom_components/ploc_cellar/www/ploc-cellar-card.js` de ce dépôt.
-2. Copier ce fichier dans `/config/www/community/ha-ploc-cellar/`.
-3. Aller dans **Paramètres** → **Tableaux de bord**.\
-   Cliquer sur le menu ⋮ avec trois points (en haut à droite). Puis, choisir **Ressources**.\
-   [![Open your Home Assistant instance and show your dashboard resources.](https://my.home-assistant.io/badges/lovelace_resources.svg)](https://my.home-assistant.io/redirect/lovelace_resources/)
-4. Cliquer sur le bouton **Ajouter une ressource** (en bas à droite).
-5. Saisir l'**URL** `/ploc_cellar/ploc-cellar-card.js`.\
-   Choisir **Module JavaScript**.\
-   Puis cliquer sur **Créer**.
-6. Passer aux étapes de configuration.
-
-> [!NOTE]
-> Dans le cas d'une installation manuelle, lors d'une mise à jour, remplacer le fichier JavaScript et ajouter ou incrémenter la version dans l'URL de la ressource (par exemple `?v=2.0.0`) afin que le navigateur charge la nouvelle version.
 
 <!-- ha-marketplace:exclude-end -->
 ---
@@ -177,7 +161,7 @@ La réponse retourne les totaux et diagnostics globaux, les casiers et emplaceme
 > La documentation technique [contrat backend](docs/BACKEND_CONTRACT.fr.md) décrit les champs.\
 > Les filtres ne modifient pas les totaux globaux.
 
-### - 📡 Evènement de notification après la synchronisation
+### - 📡 Événement de notification après la synchronisation
 
 Après validation, enregistrement et activation du nouvel inventaire, l'intégration émet l'évènement `ploc_cellar_sync_completed` pour les automatisations.\
 L'événement contient l'identifiant de l'entrée, la date de dernière synchronisation, le déclencheur, le type réel de synchronisation, les identifiants des objets modifiés et les compteurs.
@@ -245,7 +229,7 @@ L'éditeur Vue d'ensemble regroupe l'occupation, les diagnostics et les statisti
    <img src='docs/screenshots/main-card-edit.fr.png' alt='Main card edit' style="max-height: 400px; margin: auto;" />
 </picture>](docs/screenshots/main-card-edit.fr.png)
 
-### - 🗃️ Edition de la carte 'Inventaire' (`custom:ploc-cellar-inventory-card`)
+### - 🗃️ Édition de la carte 'Inventaire' (`custom:ploc-cellar-inventory-card`)
 
 L'éditeur Inventaire regroupe les options générales et d'affichage.
 
@@ -253,7 +237,7 @@ L'éditeur Inventaire regroupe les options générales et d'affichage.
    <img src='docs/screenshots/inventory-card-edit.fr.png' alt='Inventory card edit' style="max-height: 400px; margin: auto;" />
 </picture>](docs/screenshots/inventory-card-edit.fr.png)
 
-### - 🏷️ Edition de la carte 'Casier' (`custom:ploc-cellar-rack-card`)
+### - 🏷️ Édition de la carte 'Casier' (`custom:ploc-cellar-rack-card`)
 
 L'éditeur Casier regroupe les réglages généraux, le format de sélection du casier (liste déroulante ou boutons) et les options d'en-tête ; l'option de barre d'occupation n'apparaît que si l'en-tête est activé.
 
@@ -274,7 +258,7 @@ Les cartes chargent l'inventaire à leur initialisation puis s'actualisent aprè
 
 ## 🏆 Qualité de l'intégration
 
-La CI vérifie systématiquement, à chaque modification, le typage strict, la qualité du code et l'ensemble des tests techniques et fonctionnels. La version minimale déclarée de Home Assistant (2026.10.4) et la dernière version stable sont testées.\
+La CI vérifie systématiquement, à chaque modification, le typage strict, la qualité du code et l'ensemble des tests techniques et fonctionnels. La version minimale déclarée de Home Assistant (2026.11.0) et la dernière version stable sont testées.\
 Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la disponibilité actuelle des services [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).
 
 ---
@@ -331,7 +315,7 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 
 ---
 
-## 🧪 Evolutions et versions futures
+## 🧪 Évolutions et versions futures
 
 - Prendre en compte les différents formats de casiers possibles, autre que grille.
 - Etablir des statistiques par casier.
@@ -343,12 +327,17 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 
 ## 📚 Documentation technique complémentaire
 
-- [Index de la documentation technique](docs/README.fr.md)
-- [Architecture backend et cycle de vie](docs/ARCHITECTURE.fr.md)
-- [Algorithmes d'inventaire](docs/ALGORITHMS.fr.md)
-- [Correspondance des champs PLOUD](docs/PLOUD_FIELD_MAPPING.fr.md)
-- [Stratégie de tests](docs/TESTS.fr.md)
-- [Compatibilité backend/frontend et politique de publication](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/COMPATIBILITY_AND_RELEASES.fr.md)
+Les documents suivants décrivent l'architecture interne, le traitement des données, l'intégration frontend et la maintenance de Ploc Cellar.
+
+- [**Index de la documentation technique**](docs/README.fr.md) — Présentation de l'ensemble de la documentation technique.
+- [**Architecture backend et cycle de vie**](docs/ARCHITECTURE.fr.md) — Responsabilités des composants, isolation des entrées, authentification, synchronisation et stockage persistant.
+- [**Algorithmes d'inventaire**](docs/ALGORITHMS.fr.md) — Reconstruction du stock, diagnostics, règles de synchronisation et intégrité des données.
+- [**Correspondance des champs PLOUD**](docs/PLOUD_FIELD_MAPPING.fr.md) — Correspondance entre les données PLOUD et le modèle d'inventaire local.
+- [**Contrat backend**](docs/BACKEND_CONTRACT.fr.md) — Réponse de l'inventaire, événements de synchronisation et notifications WebSocket du frontend.
+- [**Intégration du frontend Lovelace**](docs/FRONTEND.fr.md) — Bundle JavaScript intégré, enregistrement de la ressource et distribution du frontend.
+- [**Compatibilité et politique de publication**](docs/COMPATIBILITY_AND_RELEASES.fr.md) — Compatibilité backend/frontend, versionnement et procédure de publication.
+- [**Développement et validation**](docs/DEVELOPMENT.fr.md) — Processus de développement, responsabilités des CI et génération du bundle.
+- [**Stratégie de tests**](docs/TESTS.fr.md) — Organisation des tests, commandes locales et couverture de validation.
 
 ---
 
