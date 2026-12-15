@@ -14,6 +14,12 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 
 | Module | Coverage |
 |---|---|
+| `test_entity_identity.py` | Stable device and entity identifiers per config entry |
+| `test_entry_removal.py` | Removal of persistent data and image cache when a config entry is deleted |
+| `test_frontend.py` | Lovelace bundle registration, static path and YAML-mode behavior |
+| `test_full_sync_regressions.py` | Full-snapshot recovery and full synchronization lifecycle regressions |
+| `test_interval_regressions.py` | Hour-based interval validation and legacy minute-value conversion |
+| `test_translations.py` | Presence and consistency of Home Assistant translations |
 | `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, response validation and transport failures |
 | `test_config_flow_validation.py` | Email validation before authentication |
 | `test_config_flow.py` | Initial setup, acceptance of additional config entries, per-entry device identity, authentication errors, reauthentication, 1–24-hour interval validation and legacy minute-to-hour migration |
@@ -45,11 +51,11 @@ Run the same checks as CI from the repository root:
 
 ```sh
 ruff check custom_components/ploc_cellar tests
-PYTHONPATH=custom_components pytest -q --cov=ploc_cellar --cov-report=term-missing
+PYTHONPATH=custom_components pytest -q --cov=ploc_cellar --cov-report=term-missing --cov-fail-under=95
 pyright --project pyrightconfig.json
 ```
 
-CI tests against the declared minimum Home Assistant version (2026.10.4) and
+CI tests against the declared minimum Home Assistant version (2026.11.0) and
 the latest stable release. The coverage threshold is 95% for the complete
 integration package, not for each module. Tests should exercise meaningful
 behavior rather than add assertions solely to execute lines.
