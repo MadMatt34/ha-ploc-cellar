@@ -12,6 +12,12 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 
 | Module | Couverture |
 |---|---|
+| `test_entity_identity.py` | Identifiants stables des appareils et entités par entrée de configuration |
+| `test_entry_removal.py` | Suppression des données persistantes et du cache d'images lors de la suppression d'une entrée |
+| `test_frontend.py` | Enregistrement du bundle Lovelace, chemin statique et comportement en mode YAML |
+| `test_full_sync_regressions.py` | Récupération par instantané complet et régressions du cycle de synchronisation complète |
+| `test_interval_regressions.py` | Validation de l'intervalle en heures et conversion des anciennes valeurs en minutes |
+| `test_translations.py` | Présence et cohérence des traductions Home Assistant |
 | `test_auth.py` | Charge utile de connexion chiffrée, jeton de compte PLOC, activation PLOUD, validation des réponses et erreurs de transport |
 | `test_config_flow_validation.py` | Validation de l'adresse e-mail avant authentification |
 | `test_config_flow.py` | Configuration initiale, ajout d'entrées, identité d'appareil par entrée, erreurs d'authentification, réauthentification, validation de l’intervalle de 1 à 24 heures et migration des anciennes valeurs en minutes |
@@ -43,11 +49,11 @@ Exécuter les mêmes contrôles que la CI depuis la racine du dépôt :
 
 ```sh
 ruff check custom_components/ploc_cellar tests
-PYTHONPATH=custom_components pytest -q --cov=ploc_cellar --cov-report=term-missing
+PYTHONPATH=custom_components pytest -q --cov=ploc_cellar --cov-report=term-missing --cov-fail-under=95
 pyright --project pyrightconfig.json
 ```
 
-La CI teste la version minimale Home Assistant déclarée (2026.10.4) et la dernière version stable. Le seuil de couverture est de 95 % pour l'ensemble du package d'intégration, et non pour chaque module. Les tests doivent vérifier des comportements utiles plutôt que d'ajouter des assertions uniquement pour exécuter des lignes.
+La CI teste la version minimale Home Assistant déclarée (2026.11.0) et la dernière version stable. Le seuil de couverture est de 95 % pour l'ensemble du package d'intégration, et non pour chaque module. Les tests doivent vérifier des comportements utiles plutôt que d'ajouter des assertions uniquement pour exécuter des lignes.
 
 ## Périmètre et limites
 
