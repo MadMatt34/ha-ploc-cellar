@@ -52,7 +52,7 @@ Ne jamais publier un bundle qui consomme une capacité backend absente du code P
 ## Procédure de publication
 
 1. Finaliser et valider les changements backend.
-2. Dans le dépôt frontend privé, exécuter `npm ci`, `npm run check`, `npm test`, les tests navigateur (`npm run test:e2e`) et `npm run build`.
+2. Dans le dépôt frontend privé, exécuter `npm ci`, `npm run check`, `npm test`, les tests navigateur (`npm run test:e2e`), `npm run build` et `npm run check:bundle-size`. La CI frontend exécute également `npm audit --omit=dev --audit-level=high` et vérifie les artefacts générés.
 3. Copier `dist/ploc-cellar-card.js` vers `custom_components/ploc_cellar/www/ploc-cellar-card.js` dans le dépôt backend.
 4. Mettre à jour la référence de commit frontend immuable dans `.github/workflows/validate.yaml`. Le secret backend `FRONTEND_READ_TOKEN` permet au workflow de lire le dépôt frontend privé ; il doit rester limité à l'accès en lecture du dépôt source.
 5. Vérifier que la comparaison `cmp` de la CI réussit. Elle garantit que le bundle distribué est strictement identique au résultat du build du commit source épinglé.
