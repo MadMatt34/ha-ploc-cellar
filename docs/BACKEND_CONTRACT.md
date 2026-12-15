@@ -118,7 +118,7 @@ Treat a change to the service response as a coordinated backend/frontend contrac
 2. **Frontend types:** update the corresponding interface in `src/types.ts` and the mirrored assertions in `src/backend-inventory-contract.ts`. Keep the key sets exact; update nullability and primitive-type assertions when those semantics change.
 3. **Review consumers:** search all three cards and their editors for the affected field. Handle `null` explicitly where applicable; preserve the distinction between physical rack positions and reconstructed stock.
 4. **Documentation:** update this contract document and its French counterpart, including field meaning and any changed semantics.
-5. **Validation and release:** run `npm ci`, `npm run check` and `npm run build`. Merge/release the backend and frontend in a coordinated order so users do not receive a frontend expecting fields that an installed backend does not yet provide. Because the frontend is shipped inside the integration package, release the backend and its updated frontend bundle together as one integration release.
+5. **Validation and release:** run frontend checks (`npm ci`, `npm run check`, `npm test`, `npm run test:e2e`, `npm run build` and `npm run check:bundle-size`), then backend checks and the bundle provenance comparison. The private frontend repository is not released separately: publish one backend repository release containing the compatible Python code and frontend bundle.
 
 An additive response field is still added to both the backend's exact contract test and the frontend's exact key assertion. This deliberate strictness makes the two repositories' declared shapes move together.
 
