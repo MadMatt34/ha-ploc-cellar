@@ -278,7 +278,7 @@ A successful CI run does not replace a real installation test and does not valid
 - **Stock sensors show `unknown`:** movement-related values remain unavailable until a full synchronization has been validated; physical counters may still be available.
 - **Last synchronization is stale:** a subsequent synchronization failed; the last validated inventory is retained. Check Home Assistant logs and trigger a new synchronization from the Ploc Cellar device.\
 [![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
-- **The card type is unavailable:** check that Ploc Cellar Cards is installed through Marketplace and that the `ploc-cellar-card.js` resource is registered for dashboards.
+- **The card type is unavailable:** check that Ploc Cellar is installed through Marketplace and that the `ploc-cellar-card.js` resource is registered for dashboards.
 - **The editor cannot find a cellar:** configure the integration first, then reload the dashboard editor.
 - **The card displays an error or no inventory:** check the selected configuration entry and consult Home Assistant logs for `ploc_cellar` errors.\
 [![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
@@ -298,8 +298,6 @@ To remove the integration from Home Assistant:
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
 2. In the device list, point to the instance you want to remove.
 3. Next to this entry, open the three-dot menu ⋮ and select **Delete**.
-4. If the resource was added manually, remove `/ha-ploc-cellar/ploc-cellar-card.js` from dashboard resources, as well as the corresponding folder and file from disk.\
-[![Open your Home Assistant instance and show your dashboard resources.](https://my.home-assistant.io/badges/lovelace_resources.svg)](https://my.home-assistant.io/redirect/lovelace_resources/)
 
 ---
 
