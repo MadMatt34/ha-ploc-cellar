@@ -27,8 +27,18 @@ jobs:
         run: pip install ruff
       - name: Run Ruff
         run: ruff check custom_components/ploc_cellar tests
-      - name: Verify bundled frontend
-        run: test -s custom_components/ploc_cellar/www/ploc-cellar-card.js && test "$(wc -c < custom_components/ploc_cellar/www/ploc-cellar-card.js)" -gt 100000
+      - name: Check out the pinned frontend source
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: MadMatt34/ha-ploc-cellar-frontend
+          ref: 557d79b15111bab9506b144b929b208effbb4a5f
+          path: frontend-source
+          persist-credentials: false
+      - name: Verify bundled frontend provenance
+        run: |
+          cmp --silent \
+            frontend-source/dist/ploc-cellar-card.js \
+            custom_components/ploc_cellar/www/ploc-cellar-card.js
       - name: Run Hassfest
         uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # pinned master snapshot
 
