@@ -55,13 +55,15 @@ class _ResourceStorageCollection:
         return item
 
 
-def _hass(resources: _ResourceStorageCollection) -> SimpleNamespace:
+def _hass(
+    resources: _ResourceStorageCollection, resource_mode: str = MODE_STORAGE
+) -> SimpleNamespace:
     """Build the Home Assistant surface used by frontend setup."""
     return SimpleNamespace(
         http=_HTTP(),
         data={
             LOVELACE_DATA: SimpleNamespace(
-                resource_mode=MODE_STORAGE,
+                resource_mode=resource_mode,
                 resources=resources,
             )
         },
@@ -94,6 +96,10 @@ def test_frontend_bundle_is_served_and_registered(
     )
     assert bundle_path.is_file()
     assert len(hass.http.static_paths) == 1
+    static_path = hass.http.static_paths[0]
+    assert static_path.url == frontend.FRONTEND_RESOURCE_URL
+    assert static_path.path == str(bundle_path)
+    assert static_path.cache_headers is False
     assert len(resources.items) == 1
     assert resources.items[0]["url"] == frontend.FRONTEND_RESOURCE_URL
     assert resources.items[0]["type"] == "module"
@@ -133,3 +139,19 @@ def test_frontend_resource_registration_corrects_resource_type(
             "type": "module",
         }
     ]
+
+
+
+def test_frontend_yaml_mode_logs_manual_resource_instructions(
+    resource_collection: None, caplog: pytest.LogCaptureFixture
+) -> None:
+    """YAML mode serves the bundle but leaves resource configuration untouched."""
+    resources = _ResourceStorageCollection()
+    hass = _hass(resources, resource_mode="yaml")
+
+    asyncio.run(frontend.async_setup_frontend(hass))
+
+    assert len(hass.http.static_paths) == 1
+    assert resources.items == []
+    assert frontend.FRONTEND_RESOURCE_URL in caplog.text
+    assert "YAML mode" in caplog.text
