@@ -43,6 +43,7 @@ from .const import (
     get_sync_completed_signal,
 )
 from .coordinator import PlocCellarCoordinator
+from .frontend import async_setup_frontend
 from .images import remove_image_cache
 from .interval import get_scan_interval_hours
 from .language import get_ploud_language
@@ -373,6 +374,7 @@ def websocket_subscribe_sync(
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the inventory service, sync WebSocket command and image endpoint."""
+    await async_setup_frontend(hass)
     hass.http.register_view(PlocCellarImageView(hass))
     cast(Any, async_register_command)(hass, websocket_subscribe_sync)
 

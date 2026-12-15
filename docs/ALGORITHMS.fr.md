@@ -424,7 +424,7 @@ PLOUD. Les corrections de cohérence sont locales au modèle Home Assistant ;
 les anomalies distantes restent des diagnostics et ne sont jamais corrigées
 automatiquement.
 
-## Données des accords mets et vins
+## 8. Données des accords mets et vins
 
 PLOUD stocke les associations mets-vins dans le champ `Wine.ml`. L'intégration expose cette valeur sous la forme de l'entier brut facultatif `Wine.meals` ; elle ne traduit, ne normalise et ne supprime aucun indicateur. Il s'agit d'un masque de bits : plusieurs catégories peuvent être présentes dans une même valeur en combinant leurs indicateurs par OU binaire.
 
@@ -451,11 +451,11 @@ Le frontend associe ces indicateurs à des libellés localisés dans la fenêtre
 
 L'application Android PLOUD identifie `8192` comme `foodtype8192` (plats épicés). Le frontend affiche cet indicateur sous le libellé **Épicés**. Les autres bits inconnus restent conservés par le backend et ignorés par le frontend.
 
-## 8. Images des vins et documents PLOUD
+## 9. Images des vins et documents PLOUD
 
 Les images ne font pas partie du calcul du stock et ne modifient jamais les données de cave. Elles sont synchronisées séparément à partir de la collection PLOUD `Documents` et des références portées par les fiches `Wines`.
 
-### 8.1 Références et récupération
+### 9.1 Références et récupération
 
 - Les champs compacts `im` et `ci` d'un Wine référencent respectivement l'image principale et l'image de couverture.
 - Les métadonnées des documents sont conservées depuis la collection `Documents`. Elles permettent d'identifier le type de document et de calculer une empreinte de version à partir des métadonnées disponibles (`tm`, `tp`, `lt`, `ct`, `wd`, `ht`, `or`, `ty`).
@@ -463,7 +463,7 @@ Les images ne font pas partie du calcul du stock et ne modifient jamais les donn
 - Seuls les documents référencés par au moins un Wine sont téléchargés. Les documents sans référence image ne sont pas aspirés.
 - Les formats image reconnus sont JPEG, PNG, GIF et WebP. La validation s'appuie sur la signature binaire ; un type MIME générique n'empêche pas un fichier image valide d'être accepté. Les documents identifiés comme PDF, texte, audio ou vidéo sont rejetés. La taille maximale acceptée est de 20 Mio par image.
 
-### 8.2 Cache et actualisation
+### 9.2 Cache et actualisation
 
 Les images sont stockées dans un cache privé propre à l'entrée de configuration, sous `.storage/ploc_cellar/<entry_id>/images`. Le cache image est distinct du stockage transactionnel de l'inventaire.
 
@@ -471,13 +471,13 @@ Le nom de fichier inclut une empreinte du document. Si les métadonnées changen
 
 Une erreur de téléchargement d'image ne fait pas échouer la synchronisation de l'inventaire. L'image existante reste disponible lorsqu'elle est valide ; un nouvel essai sera effectué lors d'une synchronisation ultérieure.
 
-### 8.3 Suppressions et nettoyage
+### 9.3 Suppressions et nettoyage
 
 Après une synchronisation d'images réussie, le cache est élagué : les fichiers qui ne correspondent plus à une référence `im` ou `ci`, les documents explicitement supprimés (type PLOUD `Document = 115`) et les anciennes versions remplacées sont supprimés. Les suppressions ne sont pas déduites d'une simple absence dans un delta d'inventaire ; elles reposent sur les références et suppressions documentaires effectivement connues.
 
 La suppression de l'entrée de configuration Home Assistant supprime son répertoire de cache image. Un simple déchargement ou rechargement de l'entrée ne supprime pas les images. Le cache reste local et n'est jamais envoyé à PLOUD.
 
-### 8.4 Exposition à Home Assistant et au frontend
+### 9.4 Exposition à Home Assistant et au frontend
 
 Le service `get_inventory` ajoute `image_url` à chaque fiche vin lorsque l'image principale ou, à défaut, l'image de couverture est disponible dans le cache. La valeur est `null` lorsqu'aucune image locale exploitable n'existe. Le chemin est servi par une vue Home Assistant authentifiée ; les réponses utilisent un cache HTTP privé sans conservation partagée.
 

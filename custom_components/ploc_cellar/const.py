@@ -68,11 +68,6 @@ DEFAULT_SCAN_INTERVAL_HOURS = 6
 MIN_SCAN_INTERVAL_HOURS = 1
 MAX_SCAN_INTERVAL_HOURS = 24
 
-# Previous releases stored this option in minutes. Keep the key and bounds
-# available so existing config entries can be migrated without ambiguity.
-LEGACY_MIN_SCAN_INTERVAL_MINUTES = 5
-LEGACY_MAX_SCAN_INTERVAL_MINUTES = 1440
-
 # Home Assistant Store envelope version; keep stable for existing installations.
 STORAGE_VERSION = 1
 # Version of the serialized Cellar payload stored inside the Store envelope.
@@ -83,13 +78,10 @@ STORAGE_KEY = f"{DOMAIN}.cellar"
 CONF_TOKEN = "token"
 CONF_DEVICE = "device"
 CONF_LANGUAGE = "language"
-CONF_SCAN_INTERVAL = "scan_interval"  # Legacy minute-based option.
 CONF_SCAN_INTERVAL_HOURS = "scan_interval_hours"
 CONF_SEARCH = "search"
 CONF_COLOR = "color"
 
-# Keep the original unique ID for the physical bottle count so existing entity
-# registry entries and customizations can be migrated without losing identity.
 SENSOR_UNIQUE_ID = f"{DOMAIN}_summary"
 SENSOR_BOTTLES_STOCK_TOTAL_UNIQUE_ID = f"{DOMAIN}_bottles_stock_total"
 SENSOR_WINES_REFERENCES_UNIQUE_ID = f"{DOMAIN}_wines_references"

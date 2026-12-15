@@ -73,7 +73,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up the two synchronization buttons on the cellar device."""
     coordinator = entry.runtime_data
-    identity = get_entity_identity(hass, entry)
+    identity = get_entity_identity(entry)
     async_add_entities(
         [
             PlocCellarSyncButton(coordinator, description, identity)

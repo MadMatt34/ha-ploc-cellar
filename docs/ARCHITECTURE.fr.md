@@ -15,13 +15,13 @@ L'intégration est un client Home Assistant en lecture seule de PLOC/PLOUD. PLOU
 - `services.yaml` et l'enregistrement du service exposent l'action de réponse `ploc_cellar.get_inventory`.
 - `types.py` centralise les structures typées partagées ; `const.py` contient les constantes de l'intégration.
 
-Le frontend est maintenu dans un dépôt distinct. Il communique avec cette intégration par l'intermédiaire de Home Assistant et n'appelle pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans le [contrat backend/frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.fr.md).
+Les sources du frontend sont maintenues dans un dépôt privé distinct, mais les cartes compilées sont distribuées avec cette intégration. Elles communiquent avec le backend par l'intermédiaire de Home Assistant et n'appellent pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md), qui fait référence dans ce dépôt.
 
 ## Isolation des entrées de configuration
 
 Chaque entrée possède ses données d'activation, son coordinateur, son inventaire persistant, son curseur de synchronisation et son cache privé d'images. Plusieurs entrées sont prises en charge ; aucun état ne doit fuiter d'un compte à l'autre.
 
-Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'identité de l'appareil de l'entrée.
+Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'UUID d'appareil PLOUD enregistré dans l'entrée de configuration.
 
 ## Frontière d'authentification
 
@@ -39,7 +39,7 @@ Les endpoints concrets ainsi que les détails privés de requête et de signatur
 
 Une actualisation du coordinateur peut être déclenchée par l'intervalle configuré, le bouton de synchronisation différentielle ou le bouton de synchronisation complète.
 
-L’intervalle périodique est configuré en heures entières, de 1 à 24 heures (6 heures par défaut). Les anciens réglages enregistrés en minutes sont convertis à l’heure entière la plus proche lors de leur première lecture ; la nouvelle valeur utilise une clé d’option distincte afin d’éviter d’interpréter une ancienne valeur en minutes comme des heures.
+L’intervalle périodique est configuré en heures entières, de 1 à 24 heures (6 heures par défaut). Seule l’option `scan_interval_hours` est lue. Les anciennes valeurs `scan_interval` exprimées en minutes sont ignorées et ne sont pas converties ; si l’option en heures est absente ou invalide, la valeur par défaut de six heures est utilisée.
 
 - La synchronisation différentielle demande les changements depuis le curseur PLOUD persisté.
 - La synchronisation complète demande un instantané intégral et reconstruit l'inventaire candidat.
@@ -60,7 +60,7 @@ Après validation, persistance et activation du modèle candidat, l'intégration
 
 L'événement public contient les métadonnées de synchronisation et les changements effectifs d'identifiants d'objets. La notification d'abonnement frontend est volontairement vide : elle sert uniquement de signal d'invalidation, après lequel la carte appelle `ploc_cellar.get_inventory`.
 
-Home Assistant réserve les abonnements aux événements personnalisés aux administrateurs. Le frontend utilise donc la commande WebSocket authentifiée dédiée plutôt que l'événement public. La charge utile, les champs et les garanties de cycle de vie sont définis dans le [contrat backend/frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.fr.md).
+Home Assistant réserve les abonnements aux événements personnalisés aux administrateurs. Le frontend utilise donc la commande WebSocket authentifiée dédiée plutôt que l'événement public. La charge utile, les champs et les garanties de cycle de vie sont définis dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md).
 
 ## Stockage de l'inventaire et des images
 

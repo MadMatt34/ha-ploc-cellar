@@ -13,14 +13,14 @@ from ploc_cellar.models import Cellar
 
 
 def _identity() -> PlocCellarEntityIdentity:
-    """Build a legacy identity for direct entity tests."""
+    """Build a config-entry-scoped identity for direct entity tests."""
     return PlocCellarEntityIdentity(
         device_info=DeviceInfo(
-            identifiers={("ploc_cellar", "ploc_cellar")},
+            identifiers={("ploc_cellar", "test-device")},
             translation_key="cellar",
             manufacturer="PLOC",
         ),
-        unique_id_suffix=None,
+        unique_id_suffix="test-device",
     )
 
 
@@ -61,8 +61,8 @@ def test_manual_buttons_call_the_matching_coordinator_methods() -> None:
         "sync_full",
     ]
     assert [button.unique_id for button in buttons] == [
-        "ploc_cellar_sync",
-        "ploc_cellar_sync_full",
+        "ploc_cellar_sync_test-device",
+        "ploc_cellar_sync_full_test-device",
     ]
     # Home Assistant generates entity IDs from the current naming settings.
     assert all(button.entity_id is None for button in buttons)

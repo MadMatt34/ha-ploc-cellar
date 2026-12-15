@@ -8,6 +8,8 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from homeassistant.components.lovelace import LOVELACE_DATA
+from homeassistant.components.lovelace.const import MODE_YAML
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from ploc_cellar import (
@@ -19,7 +21,7 @@ from ploc_cellar import (
 from ploc_cellar.const import (
     CONF_DEVICE,
     CONF_LANGUAGE,
-    CONF_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL_HOURS,
     CONF_TOKEN,
     DOMAIN,
     PLOUD_DEFAULT_SERVER,
@@ -47,6 +49,11 @@ class _HTTP:
 
     def __init__(self) -> None:
         self.views: list[Any] = []
+        self.static_paths: list[Any] = []
+
+    async def async_register_static_paths(self, paths: list[Any]) -> None:
+        """Record static paths registered by the integration."""
+        self.static_paths.extend(paths)
 
     def register_view(self, view: Any) -> None:
         self.views.append(view)
@@ -69,6 +76,11 @@ class _Services:
         self.handlers[service] = handler
 
 
+def _hass_data() -> dict[Any, Any]:
+    """Build the minimum HA data store, with Lovelace in YAML resource mode."""
+    return {LOVELACE_DATA: SimpleNamespace(resource_mode=MODE_YAML)}
+
+
 def _hass(coordinator: _Coordinator) -> SimpleNamespace:
     """Build the minimum HA service/config-entry surface."""
     entry = SimpleNamespace(
@@ -85,7 +97,7 @@ def _hass(coordinator: _Coordinator) -> SimpleNamespace:
     return SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         executor_calls=executor_calls,
         async_add_executor_job=add_executor_job,
         config_entries=SimpleNamespace(
@@ -125,7 +137,7 @@ def test_sync_websocket_subscription_is_scoped_and_sends_no_inventory_data(
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         config_entries=SimpleNamespace(async_get_entry=entries.get),
     )
     connected: dict[str, list[Any]] = {}
@@ -201,7 +213,7 @@ def test_sync_websocket_subscription_rejects_unloaded_entry() -> None:
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         config_entries=SimpleNamespace(async_get_entry=lambda _entry_id: None),
     )
     asyncio.run(async_setup(hass, {}))
@@ -276,7 +288,7 @@ def test_inventory_service_dispatches_to_the_selected_config_entry() -> None:
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         async_add_executor_job=add_executor_job,
         config_entries=SimpleNamespace(async_get_entry=entries.get),
     )
@@ -323,7 +335,7 @@ def test_services_reject_missing_wrong_or_unloaded_entries(entry: object) -> Non
     hass = SimpleNamespace(
         services=_Services(),
         http=_HTTP(),
-        data={},
+        data=_hass_data(),
         config_entries=SimpleNamespace(async_get_entry=lambda entry_id: entry),
     )
     asyncio.run(async_setup(hass, {}))
@@ -381,7 +393,7 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
     )
     entry = SimpleNamespace(
         data={CONF_TOKEN: "access-token", CONF_DEVICE: "device-uuid"},
-        options={CONF_SCAN_INTERVAL: 240, CONF_LANGUAGE: "auto"},
+        options={CONF_SCAN_INTERVAL_HOURS: 4, CONF_LANGUAGE: "auto"},
         entry_id="entry-1",
     )
 
@@ -392,7 +404,7 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
         "token": "access-token",
         "device": "device-uuid",
         "language": "fr",
-        "scan_interval": timedelta(minutes=240),
+        "scan_interval": timedelta(hours=4),
     }
     assert created["first_refresh"] is True
     assert len(forwarded) == 2

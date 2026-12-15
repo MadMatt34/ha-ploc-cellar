@@ -17,13 +17,13 @@ The integration is a read-only Home Assistant client for PLOC/PLOUD. PLOUD remai
 - `services.yaml` and the service registration expose the response action `ploc_cellar.get_inventory`.
 - `types.py` centralizes shared typed structures; `const.py` owns integration constants.
 
-The frontend is a separate repository. It communicates with this integration through Home Assistant and does not call PLOC or PLOUD directly. The exact public service and notification contract is documented in the [frontend contract](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.md).
+Frontend sources are maintained in a separate private repository, but the compiled cards are distributed with this integration. They communicate with the backend through Home Assistant and do not call PLOC or PLOUD directly. The public service and notification contract is documented in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md), the authoritative reference in this repository.
 
 ## Configuration-entry isolation
 
 Each config entry owns its account activation data, coordinator, persistent inventory, synchronization cursor and private image cache. Multiple entries are supported; state must never leak between accounts.
 
-The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the entry's device identity.
+The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry.
 
 ## Authentication boundary
 
@@ -41,7 +41,7 @@ The concrete endpoints and private request/signature details are intentionally t
 
 A coordinator refresh can be initiated by the configured interval, the differential-sync button, or the full-sync button.
 
-The polling interval is configured in whole hours, from 1 to 24 hours (6 hours by default). Existing minute-based options are converted to the nearest whole hour on first use; the new setting is stored under a separate option key to avoid interpreting an old minute value as hours.
+The polling interval is configured in whole hours, from 1 to 24 hours (6 hours by default). Only the `scan_interval_hours` option is read. Older minute-based `scan_interval` values are ignored and are not converted; when the hour-based option is absent or invalid, the six-hour default is used.
 
 - Differential synchronization requests changes since the persisted PLOUD cursor.
 - Full synchronization requests a complete snapshot and rebuilds the candidate inventory.
@@ -62,7 +62,7 @@ After a candidate inventory has been validated, persisted and committed, the int
 
 The public event contains synchronization metadata and effective object-ID changes. The frontend subscription notification is deliberately empty and acts only as an invalidation signal; the card then calls `ploc_cellar.get_inventory`.
 
-Home Assistant restricts custom-event subscriptions to administrators, so the frontend uses the dedicated authenticated WebSocket command rather than the public event. The payload, fields and lifecycle guarantees are defined in the [backend/frontend contract](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.md).
+Home Assistant restricts custom-event subscriptions to administrators, so the frontend uses the dedicated authenticated WebSocket command rather than the public event. The payload, fields and lifecycle guarantees are defined in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md).
 
 ## Inventory and image storage
 
