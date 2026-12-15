@@ -45,7 +45,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 
 ## Exécution locale
 
-Exécuter les mêmes contrôles que la CI depuis la racine du dépôt :
+Exécuter les principaux contrôles Python locaux depuis la racine du dépôt :
 
 ```sh
 ruff check custom_components/ploc_cellar tests
@@ -53,7 +53,7 @@ PYTHONPATH=custom_components pytest -q --cov=ploc_cellar --cov-report=term-missi
 pyright --project pyrightconfig.json
 ```
 
-La CI teste la version minimale Home Assistant déclarée (2026.11.0) et la dernière version stable. Le seuil de couverture est de 95 % pour l'ensemble du package d'intégration, et non pour chaque module. Les tests doivent vérifier des comportements utiles plutôt que d'ajouter des assertions uniquement pour exécuter des lignes.
+La CI teste la version minimale Home Assistant déclarée (2026.11.0) et la dernière version stable. Le seuil de couverture est de 95 % pour l'ensemble du package d'intégration, et non pour chaque module. La CI ajoute la matrice Home Assistant, Hassfest, HACS lorsque applicable et la vérification de provenance du bundle frontend. Les tests doivent vérifier des comportements utiles plutôt que d'ajouter des assertions uniquement pour exécuter des lignes.
 
 ## Périmètre et limites
 
