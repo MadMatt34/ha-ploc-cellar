@@ -21,7 +21,7 @@ from ploc_cellar import (
 from ploc_cellar.const import (
     CONF_DEVICE,
     CONF_LANGUAGE,
-    CONF_SCAN_INTERVAL,
+    CONF_SCAN_INTERVAL_HOURS,
     CONF_TOKEN,
     DOMAIN,
     PLOUD_DEFAULT_SERVER,
@@ -393,7 +393,7 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
     )
     entry = SimpleNamespace(
         data={CONF_TOKEN: "access-token", CONF_DEVICE: "device-uuid"},
-        options={CONF_SCAN_INTERVAL: 240, CONF_LANGUAGE: "auto"},
+        options={CONF_SCAN_INTERVAL_HOURS: 4, CONF_LANGUAGE: "auto"},
         entry_id="entry-1",
     )
 
@@ -404,7 +404,7 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
         "token": "access-token",
         "device": "device-uuid",
         "language": "fr",
-        "scan_interval": timedelta(minutes=240),
+        "scan_interval": timedelta(hours=4),
     }
     assert created["first_refresh"] is True
     assert len(forwarded) == 2
