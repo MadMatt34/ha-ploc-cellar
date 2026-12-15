@@ -12,32 +12,26 @@
 [❗ README en français 🇫🇷 ❗](README.fr.md)
 
 A custom Home Assistant integration that provides a **read-only** view of a [PLOC](https://www.ploc.co/) wine cellar synchronized through [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).\
+The integration also provides cards for display on the Home Assistant dashboard (Lovelace frontend).\
 ❤️🍷
-
-> [!IMPORTANT]
-> The Home Assistant dashboard (Lovelace frontend) is provided in a separate repository: [Ploc Cellar frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend).
 
 ---
 
 ## ⚡ Main features
 
 - [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) remains the source of truth; the **integration is read-only** and does not send any cellar changes. All cellar creation and management operations must be performed from the [PLOC](https://www.ploc.co/) application.
-
 - **Multiple** [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) **accounts** are supported and remain independent from one another.
-
 - After the initial full import, **synchronizations are incremental**.
-
 - **Fourteen sensors** for inventory, racks and diagnostics.
-
 - **Two buttons** on the Ploc Cellar device allow you to trigger a differential or full synchronization on demand.
-
 - **Detailed inventory** is available on demand through the `ploc_cellar.get_inventory` action.
-
 - Effective stock is reconstructed from movements and physically stored bottles. **Diagnostics** distinguish unlocated stock, negative movement balances and physical surplus. Unlocated stock does not prove that a bottle was removed without a declared outgoing movement; check this in the [PLOC](https://www.ploc.co/) application.
-
 - Data is stored in **persistent local storage**.
-
 - **Photos** are downloaded from referenced [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) records, cached locally and served through an authenticated Home Assistant endpoint. Modified records invalidate the cache; deleted or unreferenced records trigger cleanup of their associated images.
+- 📊 **Overview card**: Cellar overview, analysis and statistics.
+- 🗃️ **Inventory card**: Wines list with search, sorting and filters.
+- 🏷️ **Rack card**: Position map in rack based on coordinates. On smaller screens, the map automatically switches to a compact touch-friendly grid.
+- 🍷 **Wine details popup**: Detailed view of the selected wine.
 
 ---
 
@@ -62,13 +56,31 @@ A custom Home Assistant integration that provides a **read-only** view of a [PLO
 
 ### - Option 2: Manual installation
 
+- *Backend manual installation*
+
 1. Download the latest **Release** from this repository.
-2. Copy the `ploc_cellar` folder into `/config/custom_components/`.
+2. Copy the `custom_components/ploc_cellar` folder into `/config/custom_components/`.
 3. Restart Home Assistant so that the new integration is detected.
 4. After restarting, go to **Settings** → **Devices & services**.\
    [![Open your Home Assistant instance and show your integrations.](https://my.home-assistant.io/badges/integrations.svg)](https://my.home-assistant.io/redirect/integrations/)
 5. Click **Add integration** (bottom right).
 6. Search for **Ploc Cellar**, select it, then follow the integration's initial setup steps.
+
+- *Frontend manual installation*
+
+1. Download `custom_components/ploc_cellar/www/ploc-cellar-card.js` from this repository.
+2. Copy this file to `/config/www/community/ha-ploc-cellar/`.
+3. Go to **Settings** → **Dashboards**.\
+   Click the ⋮ menu (top right), then select **Resources**.\
+   [![Open your Home Assistant instance and show your dashboard resources.](https://my.home-assistant.io/badges/lovelace_resources.svg)](https://my.home-assistant.io/redirect/lovelace_resources/)
+4. Click **Add resource** (bottom right).
+5. Enter the **URL** `/ploc_cellar/ploc-cellar-card.js`.\
+   Select **JavaScript module**.\
+   Then click **Create**.
+6. Proceed to the configuration steps.
+
+> [!NOTE]
+> In case of a manuel installation, when updating, replace the JavaScript file and add or increment the version in the resource URL (for example, `?v=2.0.0`) so that the browser loads the new version.
 
 <!-- ha-marketplace:exclude-end -->
 ---
@@ -162,7 +174,7 @@ data:
 The response returns global totals and diagnostics, racks and positions, wines matching the search, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` and `last_sync`.
 
 > [!NOTE]
-> The frontend repository's [backend contract](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.md) describes the fields.\
+> The technical documentation [backend contract](docs/BACKEND_CONTRACT.md) describes the fields.\
 > Filters do not modify global totals.
 
 ### - 📡 Synchronization notification event
@@ -175,11 +187,88 @@ The event contains the config-entry ID, last synchronization date, trigger, actu
 
 ---
 
-## 🖥️ Dashboard cards
+## 📦 Available cards
 
-The Home Assistant dashboard (Lovelace frontend) is provided in a separate repository: [Ploc Cellar frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend).\
-It provides Overview, Inventory, Rack and Detail cards.\
-[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=MadMatt34&repository=ha-ploc-cellar-frontend)
+### - 📊 Overview (`custom:ploc-cellar-card`)
+
+**Cellar overview, analysis and statistics**: physical and reconstructed stock, rack occupancy, stock diagnostics, and distribution charts by color, region, appellation, vintage and bottle format.\
+Charts cover known wine references; occupied positions whose wine cannot be resolved remain included in the global physical totals and are reported separately.\
+Selecting a diagnostic issue opens the list of wines concerned.
+
+| Stock | Diagnostics | Statistics |
+| :--: | :--: | :--: |
+| ![Main card](docs/screenshots/main-card.png) | ![Main card diagnostics](docs/screenshots/main-card-diagnostics.png)<br />&nbsp;<br/>↧<br/>![Main card diagnostics detail](docs/screenshots/main-card-diagnostics-detail.png) | ![Main card statistics](docs/screenshots/main-card-statistics.png) |
+
+### - 🗃️ Inventory (`custom:ploc-cellar-inventory-card`)
+
+**Wine list** with search, sorting and pagination, filters for color, region, appellation, vintage and food pairings.\
+Color, region, appellation and vintage filters include **Unknown** to find incomplete wine records.\
+Selecting a wine name opens its detailed view.
+
+| Inventory | Search, filters and sorting |
+| :--: | :--: |
+| ![Inventory card](docs/screenshots/inventory-card.png) | ![Inventory card filters](docs/screenshots/inventory-card-filters.png) |
+
+### - 🏷️ Rack (`custom:ploc-cellar-rack-card`)
+
+Rack selection and **position map** based on coordinates. Each occupied position is represented individually and uses the wine color when available.\
+On smaller screens, the map automatically switches to a compact touch-friendly grid. On mobile, the first tap displays the bottle tooltip; a second tap on the same position opens its detailed view.
+
+| Large screen | Compact mode |
+| :--: | :--: |
+| ![Rack card](docs/screenshots/rack-card.png) | ![Rack card compact](docs/screenshots/rack-card-compact.png) |
+
+### - 🍷 Wine details
+
+The **detailed wine view** opens when selecting a wine from the inventory, the diagnostics list or a rack position. It provides sections for characteristics, food pairings, notes, locations and stock.
+
+> [!NOTE]
+> Stock movements have a dedicated subsection to help identify anomalies. A visible indicator appears when an issue is detected.\
+> Photos are displayed when the integration has a cached image available. The card retrieves them through an authenticated Home Assistant endpoint and does not contact PLOUD directly. The detailed view remains usable without a photo.
+
+| Details | Characteristics | Food pairing | Locations | Stock |
+| :--: | :--: | :--: | :--: | :--: |
+| ![Wine details](docs/screenshots/wine-details.png) | ![Wine details characteristics](docs/screenshots/wine-details-characteristics.png) | ![Wine details food](docs/screenshots/wine-details-food.png) | ![Wine details locations](docs/screenshots/wine-details-locations.png) | ![Wine details stock](docs/screenshots/wine-details-stock.png) |
+
+---
+
+## ⚙️ Card configuration
+
+1. Add a Ploc Cellar card from the dashboard card picker.
+2. Select the desired integration entry and, optionally, a card title.
+
+### - 📊 Editing the 'Overview' card (`custom:ploc-cellar-card`)
+
+The Overview editor groups occupancy, diagnostics and statistics into expandable sections. Diagnostics and statistics each have dependent options, displayed only when the corresponding feature is enabled.
+
+[<picture>
+   <img src='docs/screenshots/main-card-edit.png' alt='Main card edit' style="max-height: 400px; margin: auto;" />
+</picture>](docs/screenshots/main-card-edit.png)
+
+### - 🗃️ Editing the 'Inventory' card (`custom:ploc-cellar-inventory-card`)
+
+The Inventory editor groups general and display options.
+
+[<picture>
+   <img src='docs/screenshots/inventory-card-edit.png' alt='Inventory card edit' style="max-height: 400px; margin: auto;" />
+</picture>](docs/screenshots/inventory-card-edit.png)
+
+### - 🏷️ Editing the 'Rack' card (`custom:ploc-cellar-rack-card`)
+
+The Rack editor groups general settings, rack selection format (dropdown or buttons) and header options; the occupancy-bar option is available only when the header is enabled.
+
+[<picture>
+   <img src='docs/screenshots/rack-card-edit.png' alt='Rack card edit' style="max-height: 400px; margin: auto;" />
+</picture>](docs/screenshots/rack-card-edit.png)
+
+---
+
+## 🔄 Automatic refresh
+
+Cards load the inventory when initialized, then refresh after a successful synchronization. No polling, manual refresh or entity ID is required. Each card receives only updates from the selected account. Non-admin users can use the `ploc_cellar/subscribe_sync` WebSocket command, scoped to the selected configuration entry; the public `ploc_cellar_sync_completed` event remains available for administrator automations.
+
+> [!IMPORTANT]
+> Cards communicate only with Home Assistant. They do not connect to PLOUD and do not store any PLOC credentials.
 
 ---
 
@@ -194,6 +283,7 @@ A successful CI run does not replace a real installation test and does not valid
 
 - The backend integration relies on undocumented PLOUD interfaces whose behavior was reconstructed through independent technical research. These are not a public or officially supported API, and they may change or become incompatible at any time without notice.
 - Synchronizing large cellars may cause a temporary increase in memory usage.
+- Displaying large wine cellars may consume more memory.
 - The usefulness of the setting for selecting the PLOUD response language is not yet certain.
 
 ---
@@ -204,11 +294,15 @@ A successful CI run does not replace a real installation test and does not valid
 - **Stock sensors show `unknown`:** movement-related values remain unavailable until a full synchronization has been validated; physical counters may still be available.
 - **Last synchronization is stale:** a subsequent synchronization failed; the last validated inventory is retained. Check Home Assistant logs and trigger a new synchronization from the Ploc Cellar device.\
 [![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
-- **Frontend cards do not refresh:** update the frontend and check that the card uses the same Ploc Cellar config entry.
+- **The card type is unavailable:** check that Ploc Cellar Cards is installed through Marketplace and that the `ploc-cellar-card.js` resource is registered for dashboards.
+- **The editor cannot find a cellar:** configure the integration first, then reload the dashboard editor.
+- **The card displays an error or no inventory:** check the selected configuration entry and consult Home Assistant logs for `ploc_cellar` errors.\
+[![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
+- **The card does not refresh:** confirm that the card and synchronization use the same integration entry. Cards refresh after successful synchronization, without polling.
 
 **[Open an issue on GitHub](https://github.com/MadMatt34/ha-ploc-cellar/issues/new):**\
 💡 To suggest features or improvements, please provide as much detail as possible.\
-🐛 To report a problem, include the Home Assistant and integration versions, relevant logs and reproduction steps. Never publish a password or access token. Debug logs may contain raw cellar data: anonymize them before sharing.
+🐛 To report a problem, include the Home Assistant and integration versions, relevant logs and reproduction steps. Never publish a password or access token.
 
 ---
 
@@ -220,6 +314,8 @@ To remove the integration from Home Assistant:
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
 2. In the device list, point to the instance you want to remove.
 3. Next to this entry, open the three-dot menu ⋮ and select **Delete**.
+4. If the resource was added manually, remove `/ha-ploc-cellar/ploc-cellar-card.js` from dashboard resources, as well as the corresponding folder and file from disk.\
+[![Open your Home Assistant instance and show your dashboard resources.](https://my.home-assistant.io/badges/lovelace_resources.svg)](https://my.home-assistant.io/redirect/lovelace_resources/)
 
 ---
 
@@ -264,8 +360,6 @@ This project is distributed under the **MIT License**; see the [LICENSE](LICENSE
 
 ## ⚠️ Disclaimer
 
-*Ploc Cellar Cards is an independent frontend for Home Assistant. It is not affiliated with [PLOC](https://www.ploc.co) or [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), nor is it endorsed or supported by these services.*
+*Ploc Cellar is an independent integration for Home Assistant. It is not affiliated with [PLOC](https://www.ploc.co) or [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), nor is it endorsed or supported by these services.*
 
-*The backend integration relies on undocumented PLOUD interfaces whose behavior was reconstructed through independent technical research. These are not a public or officially supported API, and they may change or become incompatible at any time without notice. PLOC was contacted regarding this work and the possible existence of an official interface, but no response had been received at the time of writing.*
-
-*The frontend cards communicate only with the Home Assistant backend integration and never contact PLOUD directly.*
+*The integration relies on undocumented PLOUD interfaces whose behavior was reconstructed through independent technical research. These are not a public or officially supported API, and they may change or become incompatible at any time without notice. PLOC was contacted regarding this work and the possible existence of an official interface, but no response had been received at the time of writing.*
