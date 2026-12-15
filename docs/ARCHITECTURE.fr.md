@@ -21,7 +21,7 @@ Les sources du frontend sont maintenues dans un dépôt privé distinct, mais le
 
 Chaque entrée possède ses données d'activation, son coordinateur, son inventaire persistant, son curseur de synchronisation et son cache privé d'images. Plusieurs entrées sont prises en charge ; aucun état ne doit fuiter d'un compte à l'autre.
 
-Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'identité de l'appareil de l'entrée.
+Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'UUID d'appareil PLOUD enregistré dans l'entrée de configuration.
 
 ## Frontière d'authentification
 
@@ -39,7 +39,7 @@ Les endpoints concrets ainsi que les détails privés de requête et de signatur
 
 Une actualisation du coordinateur peut être déclenchée par l'intervalle configuré, le bouton de synchronisation différentielle ou le bouton de synchronisation complète.
 
-L’intervalle périodique est configuré en heures entières, de 1 à 24 heures (6 heures par défaut). Les anciens réglages enregistrés en minutes sont convertis à l’heure entière la plus proche lors de leur première lecture ; la nouvelle valeur utilise une clé d’option distincte afin d’éviter d’interpréter une ancienne valeur en minutes comme des heures.
+L’intervalle périodique est configuré en heures entières, de 1 à 24 heures (6 heures par défaut). Seule l’option `scan_interval_hours` est lue. Les anciennes valeurs `scan_interval` exprimées en minutes sont ignorées et ne sont pas converties ; si l’option en heures est absente ou invalide, la valeur par défaut de six heures est utilisée.
 
 - La synchronisation différentielle demande les changements depuis le curseur PLOUD persisté.
 - La synchronisation complète demande un instantané intégral et reconstruit l'inventaire candidat.
