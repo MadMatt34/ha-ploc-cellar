@@ -424,7 +424,7 @@ PLOUD. Les corrections de cohérence sont locales au modèle Home Assistant ;
 les anomalies distantes restent des diagnostics et ne sont jamais corrigées
 automatiquement.
 
-## Données des accords mets et vins
+## 8. Données des accords mets et vins
 
 PLOUD stocke les associations mets-vins dans le champ `Wine.ml`. L'intégration expose cette valeur sous la forme de l'entier brut facultatif `Wine.meals` ; elle ne traduit, ne normalise et ne supprime aucun indicateur. Il s'agit d'un masque de bits : plusieurs catégories peuvent être présentes dans une même valeur en combinant leurs indicateurs par OU binaire.
 
@@ -451,7 +451,7 @@ Le frontend associe ces indicateurs à des libellés localisés dans la fenêtre
 
 L'application Android PLOUD identifie `8192` comme `foodtype8192` (plats épicés). Le frontend affiche cet indicateur sous le libellé **Épicés**. Les autres bits inconnus restent conservés par le backend et ignorés par le frontend.
 
-## 8. Images des vins et documents PLOUD
+## 9. Images des vins et documents PLOUD
 
 Les images ne font pas partie du calcul du stock et ne modifient jamais les données de cave. Elles sont synchronisées séparément à partir de la collection PLOUD `Documents` et des références portées par les fiches `Wines`.
 
