@@ -207,7 +207,7 @@ Sur les écrans de taille réduite, le plan passe automatiquement en grille comp
 La **fiche détaillée du vin** est ouverte depuis une sélection dans l'inventaire, dans la liste des anomalies, ou dans un emplacement de casier. Elle présente des sections pour les caractéristiques, les accords mets-vins, les commentaires, les emplacements, et le stock.
 
 > [!NOTE]
-> Les mouvements de stock disposent d'une sous-section dédiée permettant d'identifier les anomalies. Un indicateur visible apparait en cas d'anomalie identifiée.\
+> Les mouvements de stock disposent d'une sous-section dédiée permettant d'identifier les anomalies. Un indicateur visible apparaît en cas d'anomalie identifiée.\
 > Les photos sont affichées lorsque l'intégration dispose d'une image mise en cache. La carte les récupère via une route Home Assistant authentifiée et ne contacte pas directement PLOUD. La fiche détaillée reste utilisable sans photo.
 
 | Fiche | Caractéristiques | Mets-vin | Emplacements | Stock |
@@ -297,7 +297,7 @@ Pour supprimer l'intégration de Home Assistant
 1. Aller dans **Paramètres → Appareils et services** et choisir la carte de l'intégration **Ploc Cellar**.\
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
 2. Dans la liste des appareils, pointer l'instance à supprimer.
-3. A côté de cette entrée, sélectionner le menu ⋮ avec trois points. Puis, choisir **Supprimer**.
+3. À côté de cette entrée, sélectionner le menu ⋮ avec trois points. Puis, choisir **Supprimer**.
 
 ---
 
@@ -319,7 +319,7 @@ Vous trouvez cette intégration utile ? Ajoutez une ⭐ au projet sur GitHub !
 - Etablir des statistiques par casier.
 - Consommation de bouteille depuis Home Assistant (sortie de stock).
 - Données de diagnostics anonymisées.
-- Autres ? A vous de proposer...
+- Autres ? À vous de proposer...
 
 ---
 
@@ -341,7 +341,7 @@ Les documents suivants décrivent l'architecture interne, le traitement des donn
 
 ## ⚖️ Licence
 
-Ce projet est sous **Licence MIT** ; voir le fichier [LICENSE](LICENSE) pour les details.
+Ce projet est sous **Licence MIT** ; voir le fichier [LICENSE](LICENSE) pour les détails.
 
 ---
 
