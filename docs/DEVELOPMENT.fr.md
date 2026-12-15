@@ -24,12 +24,14 @@ npm test
 npx playwright install chromium
 npm run test:e2e
 npm run build
+npm run check:bundle-size
 ```
 
 - `npm run check` : vérification TypeScript stricte.
-- `npm test` : tests unitaires et contrôles documentaires.
+- `npm test` : compilation TypeScript des tests et tests unitaires Node.js.
 - `npm run test:e2e` : tests d'interaction navigateur avec Chromium.
 - `npm run build` : génération du bundle de production dans `dist/ploc-cellar-card.js`.
+- `npm run check:bundle-size` : vérification du budget de taille du bundle de production.
 
 L'installation de Chromium Playwright est nécessaire une fois par environnement local. Ne jamais modifier manuellement le bundle généré : modifier les sources, reconstruire et examiner le résultat.
 
@@ -46,7 +48,7 @@ Le bundle du dépôt backend est le seul artefact frontend distribué. Ne pas pu
 
 ## Responsabilités des CI
 
-La CI du dépôt frontend vérifie les sources TypeScript, les tests unitaires, les tests navigateur et la génération du bundle. Les définitions des workflows du dépôt frontend font foi si ce document diverge de leur configuration.
+La CI du dépôt frontend vérifie les dépendances de production avec `npm audit`, les sources TypeScript, les tests unitaires, les tests navigateur Chromium, la génération des bundles et leur budget de taille. Elle utilise Node.js 22 et 24 pour les contrôles de build, et Node.js 24 pour les tests navigateur. Les workflows du dépôt frontend définissent les détails d'exécution de cette CI.
 
 La CI du dépôt backend valide le code Python avec Ruff et Pyright, exécute les tests avec couverture, exécute Hassfest et HACS lorsque applicable, puis vérifie que le bundle commité correspond au build du commit frontend épinglé.
 
