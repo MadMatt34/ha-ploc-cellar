@@ -14,6 +14,17 @@ Ce document définit la politique de compatibilité et de publication de Ploc Ce
 
 Le frontend n'a plus de cycle de publication ou d'installation indépendant. Sa version npm est une métadonnée de développement ; elle ne constitue pas une version installable ni une dépendance runtime séparée.
 
+
+## État de référence actuellement intégré
+
+| Élément | Version / référence | Source |
+|---|---|---|
+| Intégration Home Assistant | `0.14.9` | `custom_components/ploc_cellar/manifest.json` |
+| Sources frontend | `0.16.15` | Commit `557d79b15111bab9506b144b929b208effbb4a5f` |
+| Bundle distribué | Build du commit frontend ci-dessus | `custom_components/ploc_cellar/www/ploc-cellar-card.js` |
+
+La version frontend est conservée à titre de traçabilité du code source. Elle n'est pas une version indépendante à installer. La référence du commit dans le workflow de validation est la preuve automatisée de provenance ; mettre à jour ce tableau et [FRONTEND.fr.md](FRONTEND.fr.md) à chaque remplacement du bundle.
+
 ## Versionnement
 
 - La version de l'intégration est définie par `custom_components/ploc_cellar/manifest.json`.
