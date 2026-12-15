@@ -11,8 +11,8 @@
 
 [❗ README en français 🇫🇷 ❗](README.fr.md)
 
-A custom Home Assistant integration that provides a **read-only** view of a [PLOC](https://www.ploc.co/) wine cellar synchronized through [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).\
-The integration also provides cards for display on the Home Assistant dashboard (Lovelace frontend).\
+A custom Home Assistant integration that lets you view a [PLOC](https://www.ploc.co/) wine cellar synchronized with [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), without modifying its contents.\
+The integration also provides Lovelace cards for use in Home Assistant dashboards.\
 ❤️🍷
 
 ---
@@ -20,14 +20,14 @@ The integration also provides cards for display on the Home Assistant dashboard 
 ## ⚡ Main features
 
 - [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) remains the source of truth; the **integration is read-only** and does not send any cellar changes. All cellar creation and management operations must be performed from the [PLOC](https://www.ploc.co/) application.
-- **Multiple** [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) **accounts** are supported and remain independent from one another.
-- After the initial full import, **synchronizations are incremental**.
+- Multiple [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) accounts can be configured, each with its own data and settings.
+- After the initial full synchronization, only changes made since the previous successful synchronization are retrieved.
 - **Fourteen sensors** for inventory, racks and diagnostics.
 - **Two buttons** on the Ploc Cellar device allow you to trigger a differential or full synchronization on demand.
 - **Detailed inventory** is available on demand through the `ploc_cellar.get_inventory` action.
 - Effective stock is reconstructed from movements and physically stored bottles. **Diagnostics** distinguish unlocated stock, negative movement balances and physical surplus. Unlocated stock does not prove that a bottle was removed without a declared outgoing movement; check this in the [PLOC](https://www.ploc.co/) application.
 - Data is stored in **persistent local storage**.
-- **Photos** are downloaded from referenced [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) records, cached locally and served through an authenticated Home Assistant endpoint. Modified records invalidate the cache; deleted or unreferenced records trigger cleanup of their associated images.
+- **Photos** are downloaded from referenced [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) records, cached locally and served through an authenticated Home Assistant endpoint. The cache is updated when records change, and images associated with deleted or no-longer-referenced records are automatically removed.
 - 📊 **Overview card**: Cellar overview, analysis and statistics.
 - 🗃️ **Inventory card**: Wines list with search, sorting and filters.
 - 🏷️ **Rack card**: Position map in rack based on coordinates. On smaller screens, the map automatically switches to a compact touch-friendly grid.
@@ -77,7 +77,7 @@ Installation and setup are performed entirely through the Home Assistant graphic
    [<picture>
       <img src='docs/screenshots/install.png' alt='Installation' style="max-height: 250px; margin: auto;" />
    </picture>](docs/screenshots/install.png) \
-   The [PLOC](https://www.ploc.co/) account is then authenticated, Home Assistant is identified in [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), and the initial read-only synchronization starts.
+   The [PLOC](https://www.ploc.co/) account is authenticated, Home Assistant is registered with [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser), and the initial read-only synchronization starts.
 
 > [!NOTE]
 > The email address, password and session token are not retained in the config entry. The password is used only for setup or reauthentication.\
@@ -108,7 +108,7 @@ You can change the settings at any time:
       <img src='docs/screenshots/options.png' alt='Options' style="max-height: 250px; margin: auto;" />
    </picture>](docs/screenshots/options.png)
    - **Synchronization interval:** from 1 to 24 hours; 6 hours by default.
-   - **PLOUD response language:** Automatic, Français or English. Automatic selects French in French-speaking countries and English elsewhere; if no country is configured, Home Assistant's general language is used as a fallback. A manual selection takes precedence until you switch back to Automatic.\
+   - **PLOUD response language:** Automatic, Français or English. In Automatic mode, the integration uses French when Home Assistant is configured for a French-speaking country, and English otherwise. If no country is configured, Home Assistant's general language is used as a fallback. A manual selection takes precedence until you switch back to Automatic.\
 
 ---
 
@@ -118,8 +118,8 @@ Each config entry creates a separate **Ploc Cellar** device containing buttons, 
 
 ### - ▶️ Synchronization buttons
 
-- The **full synchronization** button requests a complete copy and rebuilds the local inventory.
-- The **differential synchronization** button applies changes since the last successful synchronization.
+- The **full synchronization** button starts a full synchronization and rebuilds the local inventory.
+- The **differential synchronization** button retrieves changes made since the last successful synchronization.
 
 [<picture>
    <img src='docs/screenshots/buttons.png' alt='Buttons' style="max-height: 150px; margin: auto;" />
@@ -133,7 +133,7 @@ Each config entry creates a separate **Ploc Cellar** device containing buttons, 
 
 ### - 📊 Statistics and diagnostic sensors
 
-The sensors cover bottles physically stored in the cellar, reconstructed stock, wine references in stock and physically present, rack count/capacity/availability, stock diagnostics and the last successful synchronization.
+The sensors report the number of bottles physically stored in the cellar, reconstructed stock, wine references in stock and physically present, rack count, capacity and availability, stock diagnostics, and the last successful synchronization.
 
 | Statistics | Diagnostics |
 | :--: | :--: |
@@ -155,7 +155,7 @@ data:
   color: rouge
 ```
 
-The response returns global totals and diagnostics, racks and positions, wines matching the search, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` and `last_sync`.
+The response provides global totals and diagnostics, racks and positions, wines matching the search, `wine_diagnostics`, `stock_reconstruction_complete`, `stale` and `last_sync`.
 
 > [!NOTE]
 > The technical documentation [backend contract](docs/BACKEND_CONTRACT.md) describes the fields.\
@@ -177,7 +177,7 @@ The event contains the config-entry ID, last synchronization date, trigger, actu
 
 **Cellar overview, analysis and statistics**: physical and reconstructed stock, rack occupancy, stock diagnostics, and distribution charts by color, region, appellation, vintage and bottle format.\
 Charts cover known wine references; occupied positions whose wine cannot be resolved remain included in the global physical totals and are reported separately.\
-Selecting a diagnostic issue opens the list of wines concerned.
+Selecting a diagnostic issue opens the list of affected wines.
 
 | Stock | Diagnostics | Statistics |
 | :--: | :--: | :--: |
@@ -204,7 +204,7 @@ On smaller screens, the map automatically switches to a compact touch-friendly g
 
 ### - 🍷 Wine details
 
-The **detailed wine view** opens when selecting a wine from the inventory, the diagnostics list or a rack position. It provides sections for characteristics, food pairings, notes, locations and stock.
+The **detailed wine view** opens when selecting a wine from the inventory, the diagnostics list or a rack position. It brings together the wine's characteristics, food pairings, notes, locations and stock information.
 
 > [!NOTE]
 > Stock movements have a dedicated subsection to help identify anomalies. A visible indicator appears when an issue is detected.\
@@ -249,7 +249,7 @@ The Rack editor groups general settings, rack selection format (dropdown or butt
 
 ## 🔄 Automatic refresh
 
-Cards load the inventory when initialized, then refresh after a successful synchronization. No polling, manual refresh or entity ID is required. Each card receives only updates from the selected account. Non-admin users can use the `ploc_cellar/subscribe_sync` WebSocket command, scoped to the selected configuration entry; the public `ploc_cellar_sync_completed` event remains available for administrator automations.
+Cards load the inventory when initialized, then refresh after each successful synchronization. No polling, manual refresh or entity ID is required. Each card receives updates only for the selected configuration entry. The frontend uses the `ploc_cellar/subscribe_sync` WebSocket command, which is also available to non-admin users and is scoped to the selected configuration entry. The public `ploc_cellar_sync_completed` event remains available for administrator automations.
 
 > [!IMPORTANT]
 > Cards communicate only with Home Assistant. They do not connect to PLOUD and do not store any PLOC credentials.
@@ -266,16 +266,14 @@ A successful CI run does not replace a real installation test and does not valid
 ## 🚧 Limitations and known issues
 
 - The backend integration relies on undocumented PLOUD interfaces whose behavior was reconstructed through independent technical research. These are not a public or officially supported API, and they may change or become incompatible at any time without notice.
-- Synchronizing large cellars may cause a temporary increase in memory usage.
-- Displaying large wine cellars may consume more memory.
-- The usefulness of the setting for selecting the PLOUD response language is not yet certain.
+- Large cellars may require more memory, both during synchronization and when displaying the cards.
 
 ---
 
 ## 🛠️ Troubleshooting
 
 - **Authentication fails:** check your [PLOC](https://www.ploc.co/) credentials and Home Assistant connectivity to [PLOC](https://www.ploc.co/)/[PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser).
-- **Stock sensors show `unknown`:** movement-related values remain unavailable until a full synchronization has been validated; physical counters may still be available.
+- **Stock sensors show `unknown`:** values that depend on reconstructed movements remain unavailable until a full synchronization has been validated. Counters for physically present bottles may still be available.
 - **Last synchronization is stale:** a subsequent synchronization failed; the last validated inventory is retained. Check Home Assistant logs and trigger a new synchronization from the Ploc Cellar device.\
 [![Open your Home Assistant instance and show your Home Assistant logs.](https://my.home-assistant.io/badges/logs.svg)](https://my.home-assistant.io/redirect/logs/)
 - **The card type is unavailable:** check that Ploc Cellar is installed through Marketplace and that the `ploc-cellar-card.js` resource is registered for dashboards.
@@ -296,7 +294,7 @@ To remove the integration from Home Assistant:
 
 1. Go to **Settings → Devices & services** and select the **Ploc Cellar** integration card.\
    [![Open your Home Assistant instance and show an integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=ploc_cellar)
-2. In the device list, point to the instance you want to remove.
+2. In the device list, locate the instance you want to remove.
 3. Next to this entry, open the three-dot menu ⋮ and select **Delete**.
 
 ---
