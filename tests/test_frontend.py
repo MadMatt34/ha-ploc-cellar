@@ -141,7 +141,6 @@ def test_frontend_resource_registration_corrects_resource_type(
     ]
 
 
-
 def test_frontend_yaml_mode_logs_manual_resource_instructions(
     resource_collection: None, caplog: pytest.LogCaptureFixture
 ) -> None:
