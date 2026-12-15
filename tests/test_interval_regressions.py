@@ -41,7 +41,7 @@ def test_invalid_interval_cannot_be_normalized(value: object) -> None:
 
 @pytest.mark.parametrize("value", [1.0, 3.0, 24.0])
 def test_stored_whole_number_float_interval_is_accepted(value: float) -> None:
-    """Previously persisted NumberSelector floats remain effective."""
+    """Whole-number values returned by NumberSelector remain effective."""
     assert get_scan_interval_hours({CONF_SCAN_INTERVAL_HOURS: value}) == int(value)
 
 
@@ -80,7 +80,14 @@ def test_options_flow_persists_selector_float_as_integer(
 
 
 def test_invalid_stored_interval_uses_default() -> None:
-    """A malformed stored value still falls back to the integration default."""
+    """A malformed stored value falls back to the integration default."""
     assert get_scan_interval_hours(
         {CONF_SCAN_INTERVAL_HOURS: 3.5}
     ) == DEFAULT_SCAN_INTERVAL_HOURS
+
+
+def test_missing_hour_interval_uses_default_without_legacy_fallback() -> None:
+    """An old minute-based option is ignored rather than converted."""
+    assert get_scan_interval_hours({"scan_interval": 240}) == (
+        DEFAULT_SCAN_INTERVAL_HOURS
+    )
