@@ -15,7 +15,7 @@ L'intégration est un client Home Assistant en lecture seule de PLOC/PLOUD. PLOU
 - `services.yaml` et l'enregistrement du service exposent l'action de réponse `ploc_cellar.get_inventory`.
 - `types.py` centralise les structures typées partagées ; `const.py` contient les constantes de l'intégration.
 
-Le frontend est maintenu dans un dépôt distinct. Il communique avec cette intégration par l'intermédiaire de Home Assistant et n'appelle pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans le [contrat backend/frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.fr.md).
+Les sources du frontend sont maintenues dans un dépôt privé distinct, mais les cartes compilées sont distribuées avec cette intégration. Elles communiquent avec le backend par l'intermédiaire de Home Assistant et n'appellent pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md), qui fait référence dans ce dépôt.
 
 ## Isolation des entrées de configuration
 
@@ -60,7 +60,7 @@ Après validation, persistance et activation du modèle candidat, l'intégration
 
 L'événement public contient les métadonnées de synchronisation et les changements effectifs d'identifiants d'objets. La notification d'abonnement frontend est volontairement vide : elle sert uniquement de signal d'invalidation, après lequel la carte appelle `ploc_cellar.get_inventory`.
 
-Home Assistant réserve les abonnements aux événements personnalisés aux administrateurs. Le frontend utilise donc la commande WebSocket authentifiée dédiée plutôt que l'événement public. La charge utile, les champs et les garanties de cycle de vie sont définis dans le [contrat backend/frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend/blob/main/docs/BACKEND_CONTRACT.fr.md).
+Home Assistant réserve les abonnements aux événements personnalisés aux administrateurs. Le frontend utilise donc la commande WebSocket authentifiée dédiée plutôt que l'événement public. La charge utile, les champs et les garanties de cycle de vie sont définis dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md).
 
 ## Stockage de l'inventaire et des images
 
