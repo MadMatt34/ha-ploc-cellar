@@ -33,11 +33,12 @@ jobs:
           repository: MadMatt34/ha-ploc-cellar-frontend
           ref: 557d79b15111bab9506b144b929b208effbb4a5f
           path: frontend-source
+          token: ${{ secrets.FRONTEND_READ_TOKEN }}
           persist-credentials: false
       - name: Verify bundled frontend provenance
         run: |
-          cmp --silent \
-            frontend-source/dist/ploc-cellar-card.js \
+          cmp --silent \\
+            frontend-source/dist/ploc-cellar-card.js \\
             custom_components/ploc_cellar/www/ploc-cellar-card.js
       - name: Run Hassfest
         uses: home-assistant/actions/hassfest@86d4564712fa02543c808e3a693dd04f9d3f8361 # pinned master snapshot
