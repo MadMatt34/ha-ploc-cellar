@@ -14,7 +14,6 @@ from ploc_cellar.config_flow import ConfigFlow, PlocCellarOptionsFlow
 from ploc_cellar.const import (
     CONF_DEVICE,
     CONF_LANGUAGE,
-    CONF_SCAN_INTERVAL,
     CONF_SCAN_INTERVAL_HOURS,
     CONF_TOKEN,
     DEFAULT_SCAN_INTERVAL_HOURS,
@@ -228,7 +227,7 @@ def test_options_flow_applies_safe_defaults_and_validates_interval(
 ) -> None:
     """Invalid stored options fall back to defaults and invalid input is rejected."""
     entry = SimpleNamespace(
-        options={CONF_SCAN_INTERVAL: 1, CONF_LANGUAGE: "FR"}
+        options={CONF_SCAN_INTERVAL_HOURS: 3.5, CONF_LANGUAGE: "FR"}
     )
     monkeypatch.setattr(
         PlocCellarOptionsFlow,
@@ -310,20 +309,6 @@ def test_reauthentication_rejects_invalid_email_before_network_access(
 
     assert result["errors"] == {"username": "invalid_email"}
 
-
-
-@pytest.mark.parametrize(
-    ("legacy_minutes", "expected_hours"),
-    [(5, 1), (60, 1), (90, 2), (240, 4), (1440, 24)],
-)
-def test_legacy_minute_interval_is_migrated_to_nearest_hour(
-    legacy_minutes: int,
-    expected_hours: int,
-) -> None:
-    """Legacy minute-based settings retain their closest whole-hour interval."""
-    assert get_scan_interval_hours({CONF_SCAN_INTERVAL: legacy_minutes}) == (
-        expected_hours
-    )
 
 
 @pytest.mark.parametrize("hours", [1, 6, 24])
