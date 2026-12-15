@@ -47,7 +47,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 
 ## Local execution
 
-Run the same checks as CI from the repository root:
+Run the main local Python checks from the repository root:
 
 ```sh
 ruff check custom_components/ploc_cellar tests
@@ -57,8 +57,10 @@ pyright --project pyrightconfig.json
 
 CI tests against the declared minimum Home Assistant version (2026.11.0) and
 the latest stable release. The coverage threshold is 95% for the complete
-integration package, not for each module. Tests should exercise meaningful
-behavior rather than add assertions solely to execute lines.
+integration package, not for each module. CI additionally runs the Home Assistant
+version matrix, Hassfest, HACS where applicable, and frontend bundle provenance
+validation. Tests should exercise meaningful behavior rather than add assertions
+solely to execute lines.
 
 ## Scope and limitations
 
