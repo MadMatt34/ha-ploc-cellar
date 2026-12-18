@@ -53,7 +53,7 @@ Never release a bundle that consumes a backend capability absent from the Python
 1. Complete and validate backend changes.
 2. In the public frontend repository, run `npm ci`, `npm run check`, `npm test`, browser tests (`npm run test:e2e`), `npm run build` and `npm run check:bundle-size`. Frontend CI also runs `npm audit --omit=dev --audit-level=high` and verifies generated distributables.
 3. Copy `dist/ploc-cellar-card.js` to `custom_components/ploc_cellar/www/ploc-cellar-card.js` in the backend repository.
-4. Update the immutable frontend commit reference in `.github/workflows/validate.yaml`. The backend secret `FRONTEND_READ_TOKEN` allows the workflow to read the public frontend repository; keep it limited to read access to the source repository.
+4. Update the immutable frontend commit reference in `.github/workflows/validate.yaml`. The workflow checks out the public frontend repository without a token or repository secret.
 5. Verify that the CI `cmp` step passes. It guarantees that the distributed bundle is byte-identical to the build output from the pinned source commit.
 6. Run all backend validation (`Ruff`, `Pyright`, tests, `Hassfest` and `HACS` where applicable).
 7. Create the GitHub release in the backend repository. This release is what contains and distributes the frontend.
