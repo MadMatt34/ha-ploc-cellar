@@ -24,19 +24,19 @@ resources:
 
 ## Bundle source and provenance
 
-TypeScript sources, tests and build configuration are maintained in the private [ha-ploc-cellar-frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend) repository. The compiled bundle is copied into the backend repository, which is the only repository distributed to users.
+The TypeScript sources, tests and build configuration are maintained in the public [ha-ploc-cellar-frontend](https://github.com/MadMatt34/ha-ploc-cellar-frontend) repository. The compiled bundle is copied into the backend repository, which is the repository distributed to Home Assistant users. The frontend source is publicly accessible and can be inspected and rebuilt independently.
 
 The currently bundled artifact corresponds to frontend version `0.16.15`, from immutable commit [`557d79b15111bab9506b144b929b208effbb4a5f`](https://github.com/MadMatt34/ha-ploc-cellar-frontend/commit/557d79b15111bab9506b144b929b208effbb4a5f).
 
-The [`.github/workflows/validate.yaml`](../.github/workflows/validate.yaml) workflow checks out that exact commit and compares its `dist/ploc-cellar-card.js` with the backend bundle using `cmp`. The comparison is byte-for-byte and guarantees that the distributed artifact comes from the declared source commit.
+The [`.github/workflows/validate.yaml`](../.github/workflows/validate.yaml) workflow checks out that exact public commit without a token or repository secret, then compares its `dist/ploc-cellar-card.js` with the backend bundle using `cmp`. The comparison is byte-for-byte and verifies that the distributed artifact matches the declared source commit. Pinning the full commit SHA keeps this check reproducible.
 
 After every frontend change:
-1. Build the frontend from the private repository.
+1. Build and test the frontend from the public repository.
 2. Copy the generated bundle to `custom_components/ploc_cellar/www/ploc-cellar-card.js`.
-3. Update the full pinned frontend commit SHA in the workflow.
+3. Update the full pinned frontend commit SHA in the backend workflow and the provenance information in this document.
 4. Verify that backend CI passes the provenance comparison.
 
-The private repository checkout uses the GitHub Actions secret `FRONTEND_READ_TOKEN`, limited to read access to the frontend repository. Secrets are not available to workflows triggered by pull requests from forks.
+No GitHub Actions secret or private repository permission is required to check out or validate the frontend source.
 
 ## Release
 
