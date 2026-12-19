@@ -10,8 +10,8 @@ from aiohttp import ClientSession
 from ploc_cellar import ploud
 from ploc_cellar.models import Cellar, Order, Rack, RackItem, Wine
 from ploc_cellar.ploud import (
-    PLOUDCollections,
     PloudAuthError,
+    PLOUDCollections,
     PloudError,
     PloudIncompleteDelta,
     _is_auth_failure,
@@ -96,9 +96,8 @@ class _SyncContent:
 class _SyncResponse:
     """Minimal PLOUD response context manager."""
 
-    headers: dict[str, str] = {}
-
     def __init__(self, body: bytes, status: int = 200) -> None:
+        self.headers: dict[str, str] = {}
         self.status = status
         self.content = _SyncContent(body)
 
