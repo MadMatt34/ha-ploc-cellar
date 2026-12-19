@@ -157,13 +157,13 @@ def test_cache_reconciliation_removes_orphans_invalid_files_and_old_versions(
     orphan = tmp_path / "orphan.jpg"
     temporary = tmp_path / f"{prefix}-partial.jpg.tmp"
 
-    old_version.write_bytes(b"\\xff\\xd8\\xffold")
-    current_version.write_bytes(b"\\xff\\xd8\\xffcurrent")
+    old_version.write_bytes(b"\xff\xd8\xffold")
+    current_version.write_bytes(b"\xff\xd8\xffcurrent")
     invalid_signature.write_bytes(b"not-an-image")
     oversized.write_bytes(
-        b"\\xff\\xd8\\xff" + b"x" * images_module._MAX_IMAGE_BYTES
+        b"\xff\xd8\xff" + b"x" * images_module._MAX_IMAGE_BYTES
     )
-    orphan.write_bytes(b"\\xff\\xd8\\xfforphan")
+    orphan.write_bytes(b"\xff\xd8\xfforphan")
     temporary.write_bytes(b"partial")
 
     _cleanup_unreferenced(tmp_path, {document_id})
@@ -189,7 +189,7 @@ def test_safe_image_path_rejects_corrupt_or_oversized_cache_files(
     assert safe_image_path(tmp_path, document_id) is None
 
     cached.write_bytes(
-        b"\\xff\\xd8\\xff" + b"x" * images_module._MAX_IMAGE_BYTES
+        b"\xff\xd8\xff" + b"x" * images_module._MAX_IMAGE_BYTES
     )
     assert safe_image_path(tmp_path, document_id) is None
 
@@ -308,7 +308,7 @@ def test_invalid_cached_image_is_redownloaded(
     async def download(*args: Any, **kwargs: Any) -> bytes:
         nonlocal downloads
         downloads += 1
-        return b"\\xff\\xd8\\xffvalid-image"
+        return b"\xff\xd8\xffvalid-image"
 
     monkeypatch.setattr(images_module, "async_get_document", download)
 
@@ -333,7 +333,7 @@ def test_invalid_cached_image_is_redownloaded(
     cached = find_cached_image(tmp_path, document_id)
     assert downloads == 1
     assert cached is not None
-    assert cached.read_bytes() == b"\\xff\\xd8\\xffvalid-image"
+    assert cached.read_bytes() == b"\xff\xd8\xffvalid-image"
     assert list(tmp_path.iterdir()) == [cached]
 
 
