@@ -7,9 +7,9 @@ from ploc_cellar.ploud import (
     PLOUDCollections,
     PloudError,
     PloudIncompleteDelta,
-    apply_sync,
     _is_auth_failure,
     _normalize_full_snapshot_collections,
+    apply_sync,
 )
 
 
