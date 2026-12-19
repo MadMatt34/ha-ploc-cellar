@@ -896,6 +896,10 @@ async def async_sync(
             except InvalidJSONResponseError:
                 payload_raw = None
             except ResponseTooLargeError as err:
+                if response.status == 401:
+                    raise PloudAuthError(
+                        "PLOUD rejected the access token"
+                    ) from err
                 raise PloudError(
                     "PLOUD sync response exceeds the configured size limit"
                 ) from err
