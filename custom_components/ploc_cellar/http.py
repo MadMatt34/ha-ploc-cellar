@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Awaitable, Mapping
+from collections.abc import Awaitable
 from typing import Protocol
 
 
@@ -21,10 +21,17 @@ class _ResponseContent(Protocol):
         """Read at most n bytes from the response body."""
 
 
+class _ResponseHeaders(Protocol):
+    """The response header lookup required for bounded JSON decoding."""
+
+    def get(self, key: str) -> str | None:
+        """Return one response header when present."""
+
+
 class JSONResponse(Protocol):
     """The response fields required for bounded JSON decoding."""
 
-    headers: Mapping[str, str]
+    headers: _ResponseHeaders
     content: _ResponseContent
 
 
