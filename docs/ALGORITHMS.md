@@ -280,7 +280,7 @@ Images are not part of stock calculations and never modify cellar data. They are
 - Document metadata is retained from the `Documents` collection. It identifies the document type and supports a version fingerprint based on available metadata (`tm`, `tp`, `lt`, `ct`, `wd`, `ht`, `or`, `ty`).
 - Binary content is fetched on demand through the PLOUD `getdocument` method and its dedicated document route. The request is signed according to the PLOC client protocol; the response is a binary stream, not JSON.
 - Only documents referenced by at least one Wine are downloaded. Unreferenced documents are not bulk-downloaded.
-- Supported image formats are JPEG, PNG, GIF and WebP. Validation uses the binary signature; a generic MIME type does not prevent a valid image from being accepted. Documents identified as PDF, text, audio or video are rejected. The maximum accepted image size is 20 MiB.
+- Supported image formats are JPEG, PNG, GIF and WebP. Validation uses the binary signature; a generic MIME type does not prevent a valid image from being accepted. Documents identified as PDF, text, audio or video are rejected. The maximum accepted image size is 3 MiB.
 
 ### 9.2 Cache and refresh
 
