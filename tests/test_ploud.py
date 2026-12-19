@@ -11,6 +11,7 @@ from ploc_cellar import ploud
 from ploc_cellar.models import Cellar, Order, Rack, RackItem, Wine
 from ploc_cellar.ploud import (
     PLOUDCollections,
+    PloudAuthError,
     PloudError,
     PloudIncompleteDelta,
     _is_auth_failure,
@@ -93,12 +94,12 @@ class _SyncContent:
 
 
 class _SyncResponse:
-    """Minimal successful PLOUD response context manager."""
+    """Minimal PLOUD response context manager."""
 
-    status = 200
     headers: dict[str, str] = {}
 
-    def __init__(self, body: bytes) -> None:
+    def __init__(self, body: bytes, status: int = 200) -> None:
+        self.status = status
         self.content = _SyncContent(body)
 
     async def __aenter__(self) -> _SyncResponse:
@@ -123,15 +124,27 @@ class _SyncSession:
         return self.response
 
 
-def test_async_sync_rejects_oversized_response(monkeypatch: pytest.MonkeyPatch) -> None:
-    """PLOUD sync translates the bounded-reader failure into a safe domain error."""
+@pytest.mark.parametrize(
+    ("status", "error_type", "message"),
+    [
+        (200, PloudError, "exceeds the configured size limit"),
+        (401, PloudAuthError, "rejected the access token"),
+    ],
+)
+def test_async_sync_rejects_oversized_response(
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    error_type: type[Exception],
+    message: str,
+) -> None:
+    """PLOUD sync bounds bodies while preserving token-rejection handling."""
     monkeypatch.setattr(ploud, "_MAX_SYNC_RESPONSE_BYTES", 32)
     session = cast(
         ClientSession,
-        _SyncSession(_SyncResponse(b"x" * 33)),
+        _SyncSession(_SyncResponse(b"x" * 33, status=status)),
     )
 
-    with pytest.raises(PloudError, match="exceeds the configured size limit"):
+    with pytest.raises(error_type, match=message):
         asyncio.run(
             ploud.async_sync(
                 session,
