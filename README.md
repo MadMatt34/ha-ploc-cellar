@@ -92,7 +92,7 @@ Installation and setup are performed entirely through the Home Assistant graphic
 
 The [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) token and device identifier are stored for each config entry; [PLOC](https://www.ploc.co/) passwords and session tokens are not retained.\
 Images remain in the entry's private cache and are accessible only to authenticated Home Assistant users.\
-Debug logs may contain raw cellar data: anonymize them before sharing.
+Debug logging avoids dumping complete cellar records or per-wine stock details. Logs may still contain operational context; review and redact them before sharing.
 
 ---
 
