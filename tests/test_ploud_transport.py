@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import AsyncIterator
 from typing import Any, cast
 
@@ -21,6 +22,12 @@ class _FakeStream:
 
     def __init__(self, body: bytes) -> None:
         self.body = body
+
+    async def read(self, n: int = -1) -> bytes:
+        if n < 0:
+            n = len(self.body)
+        chunk, self.body = self.body[:n], self.body[n:]
+        return chunk
 
     async def iter_chunked(self, size: int) -> AsyncIterator[bytes]:
         for offset in range(0, len(self.body), size):
@@ -42,6 +49,10 @@ class _FakeResponse:
         self.status = status
         self.payload = payload
         self.json_error = json_error
+        if json_error is not None:
+            content = b"{invalid"
+        elif payload is not None:
+            content = json.dumps(payload).encode()
         self.content = _FakeStream(content)
         self.headers = headers or {}
 
