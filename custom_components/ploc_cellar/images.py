@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-_MAX_IMAGE_BYTES = 20 * 1024 * 1024
+_MAX_IMAGE_BYTES = 3 * 1024 * 1024
 _DOWNLOAD_CONCURRENCY = 4
 _METADATA_FIELDS = ("tm", "tp", "lt", "ct", "wd", "ht", "or", "ty")
 _IMAGE_SIGNATURES: tuple[tuple[bytes, str], ...] = (
