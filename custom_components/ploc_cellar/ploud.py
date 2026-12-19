@@ -803,7 +803,9 @@ async def async_get_document(
             if response.status in (401, 403):
                 try:
                     payload_raw = await async_read_json_response(
-                        response, max_bytes=_MAX_ERROR_RESPONSE_BYTES
+                        response.content,
+                        max_bytes=_MAX_ERROR_RESPONSE_BYTES,
+                        content_length=response.headers.get("Content-Length")
                     )
                 except (InvalidJSONResponseError, ResponseTooLargeError):
                     payload_raw = None
@@ -881,7 +883,9 @@ async def async_sync(
         ) as response:
             try:
                 payload_raw = await async_read_json_response(
-                    response, max_bytes=_MAX_SYNC_RESPONSE_BYTES
+                    response.content,
+                    max_bytes=_MAX_SYNC_RESPONSE_BYTES,
+                    content_length=response.headers.get("Content-Length")
                 )
             except InvalidJSONResponseError:
                 payload_raw = None
