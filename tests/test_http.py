@@ -38,7 +38,7 @@ def test_json_response_accepts_body_at_exact_limit() -> None:
     """A valid JSON response whose body equals the limit is accepted."""
     response = _Response(b'{"ok":true}')
 
-    result = asyncio.run(async_read_json_response(response, max_bytes=11))
+    result = asyncio.run(async_read_json_response(response.content, max_bytes=11))
 
     assert result == {"ok": True}
     assert response.content.bytes_yielded == 11
