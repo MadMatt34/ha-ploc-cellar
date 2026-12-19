@@ -468,9 +468,8 @@ def _parse_wine(
         and bottles != compact_bottles
     ):
         _LOGGER.warning(
-            "PLOUD bottle-count fields disagree for wine %s; "
+            "PLOUD bottle-count fields disagree; "
             "using the expanded bottle count",
-            wine_id,
         )
 
     has_name, name_value = _source_field(raw, fields, "name", "nm")
