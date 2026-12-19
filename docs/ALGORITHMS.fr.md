@@ -458,7 +458,7 @@ Les images ne font pas partie du calcul du stock et ne modifient jamais les donn
 - Les métadonnées des documents sont conservées depuis la collection `Documents`. Elles permettent d'identifier le type de document et de calculer une empreinte de version à partir des métadonnées disponibles (`tm`, `tp`, `lt`, `ct`, `wd`, `ht`, `or`, `ty`).
 - Le contenu binaire est récupéré à la demande par la méthode PLOUD `getdocument`, via la route document dédiée. La requête est signée selon le protocole du client PLOC ; la réponse est un flux binaire, pas un objet JSON.
 - Seuls les documents référencés par au moins un Wine sont téléchargés. Les documents sans référence image ne sont pas aspirés.
-- Les formats image reconnus sont JPEG, PNG, GIF et WebP. La validation s'appuie sur la signature binaire ; un type MIME générique n'empêche pas un fichier image valide d'être accepté. Les documents identifiés comme PDF, texte, audio ou vidéo sont rejetés. La taille maximale acceptée est de 20 Mio par image.
+- Les formats image reconnus sont JPEG, PNG, GIF et WebP. La validation s'appuie sur la signature binaire ; un type MIME générique n'empêche pas un fichier image valide d'être accepté. Les documents identifiés comme PDF, texte, audio ou vidéo sont rejetés. La taille maximale acceptée est de 3 Mio par image.
 
 ### 9.2 Cache et actualisation
 
