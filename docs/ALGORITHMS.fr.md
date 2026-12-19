@@ -210,10 +210,7 @@ erreur.
 Un delta est appliqué à une copie du dernier modèle validé. Le modèle actif et
 son curseur ne changent qu'après validation et sauvegarde vérifiée.
 
-Une réponse complète doit contenir les collections `Wines`, `Racks`,
-`RackItems`, `Orders` et `Owners`. Les références RackItem doivent être
-résolues dans cet instantané. Un instantané complet contenant encore une
-référence Rack ou Wine inconnue est rejeté.
+Une réponse complète peut omettre toute collection parmi `Wines`, `Racks`, `RackItems`, `Orders` et `Owners` lorsque celle-ci est vide ; les collections omises sont normalisées en collections vides uniquement pour les instantanés complets. Toute collection présente doit néanmoins être valide. Les références RackItem doivent être résolues dans cet instantané. Un instantané complet contenant encore une référence Rack ou Wine inconnue est rejeté.
 
 ### 5.2 Fusion des champs partiels
 
