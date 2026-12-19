@@ -288,11 +288,11 @@ Images are stored in a private cache scoped to the config entry, under `.storage
 
 The filename includes a document fingerprint. If metadata changes for the same document ID, a new version is downloaded and the served path changes. The frontend can therefore detect a different URL and reload the image even when the PLOUD document ID remains unchanged.
 
-An image download failure does not fail inventory synchronization. A valid existing image remains available; another attempt is made during a later synchronization.
+An image download failure does not fail inventory synchronization. A valid existing image remains available; another attempt is made during a later synchronization. Before reuse and before serving, cached files are checked as regular non-symlink files, against the 3 MiB limit and against the signature matching their filename extension. A failed check makes the image unavailable and triggers a new download when synchronization next runs.
 
 ### 9.3 Deletion and cleanup
 
-After a successful image synchronization, the cache is pruned: files no longer matching an `im` or `ci` reference, explicitly deleted documents (PLOUD type `Document = 115`) and replaced older versions are removed. Deletions are not inferred from simple absence in an inventory delta; they rely on known document references and explicit document deletions.
+After image synchronization, the cache is reconciled with the complete set of current `im` and `ci` references: unreferenced files, temporary files, invalid or oversized images, symbolic links and duplicate/older cached versions are removed. At most one valid image file is retained per referenced document. Explicitly deleted documents (PLOUD type `Document = 115`) are removed immediately. Deletions are not inferred from simple absence in an inventory delta; they rely on known document references and explicit document deletions.
 
 Removing a Home Assistant config entry deletes its image-cache directory. Unloading or reloading an entry does not delete images. The cache remains local and is never sent to PLOUD.
 
