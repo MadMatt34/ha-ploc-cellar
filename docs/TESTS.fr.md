@@ -15,7 +15,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | `test_entity_identity.py` | Identifiants stables des appareils et entités par entrée de configuration |
 | `test_entry_removal.py` | Suppression des données persistantes et du cache d'images lors de la suppression d'une entrée |
 | `test_frontend.py` | Enregistrement du bundle Lovelace, chemin statique et comportement en mode YAML |
-| `test_full_sync_regressions.py` | Récupération par instantané complet et régressions du cycle de synchronisation complète |
+| `test_full_sync_regressions.py` | Récupération par instantané complet, collections vides omises et régressions du cycle de synchronisation complète |
 | `test_interval_regressions.py` | Validation et normalisation de l'intervalle de synchronisation actuel, exprimé en heures entières |
 | `test_translations.py` | Présence et cohérence des traductions Home Assistant |
 | `test_auth.py` | Charge utile de connexion chiffrée, jeton de compte PLOC, activation PLOUD, validation des réponses, gestion des réponses trop volumineuses et erreurs de transport |
@@ -24,7 +24,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | `test_config_flow.py` | Configuration initiale, ajout d'entrées, identité d'appareil par entrée, erreurs d'authentification, réauthentification et validation de l’intervalle de 1 à 24 heures |
 | `test_language.py` | Sélection automatique de la langue et priorité de la surcharge manuelle |
 | `test_ploud_transport.py` | Endpoints de synchronisation et de documents, signatures, délais d'attente, erreurs HTTP/réseau, JSON mal formé et validation des collections |
-| `test_ploud.py` | Parsing des enregistrements PLOUD, identifiants, champs facultatifs, résolution Owner, enregistrements mal formés, réponses de synchronisation trop volumineuses et protection contre la journalisation du contenu des enregistrements de cave |
+| `test_ploud.py` | Parsing des enregistrements PLOUD, identifiants, champs facultatifs, résolution Owner, enregistrements mal formés, détection des rejets de jeton 401/403, collections omises dans les instantanés complets, réponses de synchronisation trop volumineuses et protection contre la journalisation du contenu des enregistrements de cave |
 | `test_ploud_payload_edges.py` | Cas limites des charges utiles PLOUD partielles ou mal formées |
 | `test_delta_regressions.py` | Fusion des enregistrements partiels, distinction entre champ omis et effacé, suppressions et sémantique des instantanés complets |
 | `test_models.py` | Calculs de stock, diagnostics, sérialisation et intégrité du modèle |
