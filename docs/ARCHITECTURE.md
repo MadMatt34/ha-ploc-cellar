@@ -37,6 +37,12 @@ The integration performs these operations during setup:
 
 The concrete endpoints and private request/signature details are intentionally treated as implementation details: the upstream interfaces are undocumented and may change. Do not describe them as a supported public API. The authoritative implementation is in `auth.py`, `ploud.py` and `const.py`.
 
+## HTTP response handling and diagnostics
+
+External JSON responses are read incrementally through the bounded reader in `http.py`. Authentication and PLOUD activation responses are limited to 1 MiB; PLOUD synchronization responses are limited to 32 MiB; PLOUD document-authentication error bodies are limited to 1 MiB. The reader checks a valid `Content-Length` when available and also enforces the limit while streaming, so a missing or inaccurate header cannot bypass the bound. Oversized or malformed responses follow the existing authentication/transport error paths rather than being accepted as partial data.
+
+Diagnostic logging avoids dumping complete PLOUD records or individual cellar values. Synchronization and stock diagnostics retain aggregate counts and status information instead of wine names, record identifiers or per-wine stock calculations. This reduces exposure in logs but is not a guarantee that every operational log entry is free of sensitive context; review and redact logs before sharing them.
+
 ## Synchronization lifecycle
 
 A coordinator refresh can be initiated by the configured interval, the differential-sync button, or the full-sync button.
