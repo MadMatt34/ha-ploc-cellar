@@ -69,6 +69,30 @@ class PloudAuthError(PloudError):
     """PLOUD rejected the configured access token."""
 
 
+def _is_auth_failure(status: int, error_code: object) -> bool:
+    """Recognize PLOUD token rejection across the current and legacy responses."""
+    return status == 401 or (
+        status == 403 and str(error_code) in {"10", "20"}
+    )
+
+
+def _normalize_full_snapshot_collections(
+    collections: PLOUDCollections,
+) -> None:
+    """Represent omitted collections as empty only for authoritative snapshots."""
+    canonical_names = {
+        PLOUD_COLLECTION_WINES,
+        PLOUD_COLLECTION_RACKS,
+        PLOUD_COLLECTION_RACK_ITEMS,
+        PLOUD_COLLECTION_ORDERS,
+        PLOUD_COLLECTION_OWNERS,
+    }
+    present = {name.casefold() for name in collections}
+    for name in canonical_names:
+        if name.casefold() not in present:
+            collections[name] = []
+
+
 def _sha_repeat(value: str, count: int) -> str:
     """Apply the protocol's repeated SHA-256 transformation."""
     result = value
@@ -794,7 +818,7 @@ async def async_get_document(
                 error_code = (
                     auth_payload.get("error") if auth_payload is not None else None
                 )
-                if response.status == 401 or str(error_code) == "20":
+                if _is_auth_failure(response.status, error_code):
                     raise PloudAuthError("PLOUD rejected the access token")
             if response.status != 200:
                 raise PloudError(
@@ -872,7 +896,7 @@ async def async_sync(
                 error_code = (
                     auth_payload.get("error") if auth_payload is not None else None
                 )
-                if response.status == 401 or str(error_code) == "20":
+                if _is_auth_failure(response.status, error_code):
                     raise PloudAuthError("PLOUD rejected the access token")
 
             if response.status != 200:
@@ -925,6 +949,11 @@ async def async_sync(
                     record,
                 )
         collections[name] = records
+
+    # PLOUD omits empty collections in full snapshots. Their absence means
+    # empty, whereas a malformed present collection is still rejected above.
+    if cursor == 1:
+        _normalize_full_snapshot_collections(collections)
 
     # The protocol cursor is the sync-start Unix timestamp in milliseconds.
     # Never move it backwards if the host clock is adjusted.
