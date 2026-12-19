@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 from typing import Any
 
 import pytest
@@ -10,14 +11,36 @@ from aiohttp import ClientError
 from ploc_cellar import auth
 
 
+class _Content:
+    """Streaming response body for authentication tests."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+        self.offset = 0
+
+    async def read(self, n: int) -> bytes:
+        chunk = self.body[self.offset : self.offset + n]
+        self.offset += len(chunk)
+        return chunk
+
+
 class _Response:
     """Async response context manager for authentication requests."""
 
-    def __init__(self, status: int, payload: object) -> None:
+    def __init__(
+        self,
+        status: int,
+        payload: object,
+        *,
+        body: bytes | None = None,
+    ) -> None:
         self.status = status
         self.reason = "test"
         self.headers = {"Content-Type": "application/json"}
         self.payload = payload
+        self.content = _Content(
+            body if body is not None else json.dumps(payload).encode()
+        )
 
     async def __aenter__(self) -> _Response:
         return self
@@ -123,6 +146,30 @@ def test_authentication_classifies_transient_http_errors(status: int) -> None:
             )
         )
 
+
+
+@pytest.mark.parametrize(
+    ("status", "error_type"),
+    [
+        (200, auth.PlocAuthError),
+        (503, auth.PlocConnectionError),
+    ],
+)
+def test_authentication_rejects_oversized_response(
+    status: int,
+    error_type: type[Exception],
+) -> None:
+    """Authentication responses are bounded even without Content-Length."""
+    session = _Session(
+        [_Response(status, {}, body=b"x" * (1024 * 1024 + 1))]
+    )
+
+    with pytest.raises(error_type, match="oversized response"):
+        asyncio.run(
+            auth._post_json(
+                session, "https://example.test", "signin", {}, "sign-in"
+            )
+        )
 
 def test_authentication_wraps_network_errors() -> None:
     """Transport exceptions do not escape the authentication abstraction."""
