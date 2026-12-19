@@ -211,7 +211,9 @@ async def _post_json(
         ) as response:
             try:
                 data = await async_read_json_response(
-                    response, max_bytes=1024 * 1024
+                    response.content,
+                    max_bytes=1024 * 1024,
+                    content_length=response.headers.get("Content-Length")
                 )
             except InvalidJSONResponseError:
                 data = None
