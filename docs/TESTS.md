@@ -17,7 +17,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_entity_identity.py` | Stable device and entity identifiers per config entry |
 | `test_entry_removal.py` | Removal of persistent data and image cache when a config entry is deleted |
 | `test_frontend.py` | Lovelace bundle registration, static path and YAML-mode behavior |
-| `test_full_sync_regressions.py` | Full-snapshot recovery and full synchronization lifecycle regressions |
+| `test_full_sync_regressions.py` | Full-snapshot recovery, omitted empty collections and full synchronization lifecycle regressions |
 | `test_interval_regressions.py` | Validation and normalization of the current whole-hour synchronization interval |
 | `test_translations.py` | Presence and consistency of Home Assistant translations |
 | `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, response validation, oversized response handling and transport failures |
@@ -26,7 +26,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_config_flow.py` | Initial setup, acceptance of additional config entries, per-entry device identity, authentication errors, reauthentication and 1–24-hour interval validation |
 | `test_language.py` | Automatic language selection and manual override precedence |
 | `test_ploud_transport.py` | Sync/document endpoints, request signatures, timeouts, HTTP/network errors, malformed JSON and collection validation |
-| `test_ploud.py` | PLOUD record parsing, identifiers, optional fields, Owner resolution, malformed records, oversized sync responses and protection against logging cellar record contents |
+| `test_ploud.py` | PLOUD record parsing, identifiers, optional fields, Owner resolution, malformed records, 401/403 token-rejection detection, omitted collections in full snapshots, oversized sync responses and protection against logging cellar record contents |
 | `test_ploud_payload_edges.py` | Malformed and partial PLOUD payload edge cases |
 | `test_delta_regressions.py` | Partial-record merge, omitted versus cleared fields, deletions and full-snapshot semantics |
 | `test_models.py` | Stock calculations, diagnostics, serialization and model integrity |
