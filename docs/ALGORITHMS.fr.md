@@ -466,11 +466,11 @@ Les images sont stockées dans un cache privé propre à l'entrée de configurat
 
 Le nom de fichier inclut une empreinte du document. Si les métadonnées changent pour un même identifiant de document, une nouvelle version est téléchargée et le chemin servi change également. Le frontend peut ainsi détecter une URL différente et recharger l'image même lorsque l'identifiant PLOUD reste identique.
 
-Une erreur de téléchargement d'image ne fait pas échouer la synchronisation de l'inventaire. L'image existante reste disponible lorsqu'elle est valide ; un nouvel essai sera effectué lors d'une synchronisation ultérieure.
+Une erreur de téléchargement d'image ne fait pas échouer la synchronisation de l'inventaire. L'image existante reste disponible lorsqu'elle est valide ; un nouvel essai sera effectué lors d'une synchronisation ultérieure. Avant toute réutilisation et avant tout envoi au client, les fichiers du cache sont vérifiés : fichier ordinaire non symbolique, taille maximale de 3 Mio et signature binaire correspondant à l'extension. Une image qui échoue à ces contrôles devient indisponible et sera retéléchargée lors d'une prochaine synchronisation.
 
 ### 9.3 Suppressions et nettoyage
 
-Après une synchronisation d'images réussie, le cache est élagué : les fichiers qui ne correspondent plus à une référence `im` ou `ci`, les documents explicitement supprimés (type PLOUD `Document = 115`) et les anciennes versions remplacées sont supprimés. Les suppressions ne sont pas déduites d'une simple absence dans un delta d'inventaire ; elles reposent sur les références et suppressions documentaires effectivement connues.
+Après la synchronisation des images, le cache est réconcilié avec l'ensemble des références `im` et `ci` courantes : les fichiers orphelins, temporaires, invalides ou trop volumineux, les liens symboliques ainsi que les doublons et anciennes versions sont supprimés. Au plus un fichier image valide est conservé par document référencé. Les documents explicitement supprimés (type PLOUD `Document = 115`) sont retirés immédiatement. Les suppressions ne sont pas déduites d'une simple absence dans un delta d'inventaire ; elles reposent sur les références et suppressions documentaires effectivement connues.
 
 La suppression de l'entrée de configuration Home Assistant supprime son répertoire de cache image. Un simple déchargement ou rechargement de l'entrée ne supprime pas les images. Le cache reste local et n'est jamais envoyé à PLOUD.
 
