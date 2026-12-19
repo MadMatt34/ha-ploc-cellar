@@ -20,18 +20,19 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_full_sync_regressions.py` | Full-snapshot recovery and full synchronization lifecycle regressions |
 | `test_interval_regressions.py` | Validation and normalization of the current whole-hour synchronization interval |
 | `test_translations.py` | Presence and consistency of Home Assistant translations |
-| `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, response validation and transport failures |
+| `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, response validation, oversized response handling and transport failures |
+| `test_http.py` | Bounded streaming JSON reads, declared and actual size limits, malformed JSON and invalid limit configuration |
 | `test_config_flow_validation.py` | Email validation before authentication |
 | `test_config_flow.py` | Initial setup, acceptance of additional config entries, per-entry device identity, authentication errors, reauthentication and 1–24-hour interval validation |
 | `test_language.py` | Automatic language selection and manual override precedence |
 | `test_ploud_transport.py` | Sync/document endpoints, request signatures, timeouts, HTTP/network errors, malformed JSON and collection validation |
-| `test_ploud.py` | PLOUD record parsing, identifiers, optional fields, Owner resolution and malformed records |
+| `test_ploud.py` | PLOUD record parsing, identifiers, optional fields, Owner resolution, malformed records, 401/403 token-rejection detection, omitted collections in full snapshots, oversized sync responses and protection against logging cellar record contents |
 | `test_ploud_payload_edges.py` | Malformed and partial PLOUD payload edge cases |
 | `test_delta_regressions.py` | Partial-record merge, omitted versus cleared fields, deletions and full-snapshot semantics |
 | `test_models.py` | Stock calculations, diagnostics, serialization and model integrity |
 | `test_models_storage_edges.py` | Invalid storage fields, cross-reference integrity and serialization edge cases |
 | `test_storage_migrations.py` | Migration of legacy cellar-storage schemas and normalization of UUIDs within stored cellar data |
-| `test_coordinator.py` | Successful-sync event metadata and dispatcher notifications, persistence-before-notification ordering, verified persistence, incremental/full sync, recovery, rollback and image-cache behavior |
+| `test_coordinator.py` | Successful-sync event metadata and dispatcher notifications, persistence-before-notification ordering, verified persistence, incremental/full sync, recovery, rollback, aggregate-only stock diagnostic logging and image-cache behavior |
 | `test_coordinator_lifecycle.py` | Coordinator setup, refresh, cancellation, unload and lifecycle cleanup |
 | `test_services.py` | Inventory filtering, stock diagnostics and response values |
 | `test_service_contract.py` | Exact JSON response contract and frontend-facing compatibility |
@@ -39,7 +40,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_sensor.py` | Sensor values, availability, stale timestamp attributes and entity creation |
 | `test_button.py` | Differential/full synchronization button behavior and failure propagation |
 | `test_images.py` | Image metadata, download/cache, replacement and deletion lifecycle |
-| `test_images_edges.py` | Invalid metadata, unsupported documents, cache cleanup and filesystem failures |
+| `test_images_edges.py` | Invalid metadata, unsupported documents, cache/reference reconciliation, corrupt and oversized cache rejection, recovery downloads and filesystem failures |
 | `test_image_boundaries.py` | Image size and content-type boundaries |
 | `test_image_lifecycle.py` | Image cache cleanup on config-entry lifecycle |
 | `test_views.py` | Authenticated image endpoint, invalid document requests and executor-based cache lookup |

@@ -210,10 +210,7 @@ erreur.
 Un delta est appliqué à une copie du dernier modèle validé. Le modèle actif et
 son curseur ne changent qu'après validation et sauvegarde vérifiée.
 
-Une réponse complète doit contenir les collections `Wines`, `Racks`,
-`RackItems`, `Orders` et `Owners`. Les références RackItem doivent être
-résolues dans cet instantané. Un instantané complet contenant encore une
-référence Rack ou Wine inconnue est rejeté.
+Une réponse complète peut omettre toute collection parmi `Wines`, `Racks`, `RackItems`, `Orders` et `Owners` lorsque celle-ci est vide ; les collections omises sont normalisées en collections vides uniquement pour les instantanés complets. Toute collection présente doit néanmoins être valide. Les références RackItem doivent être résolues dans cet instantané. Un instantané complet contenant encore une référence Rack ou Wine inconnue est rejeté.
 
 ### 5.2 Fusion des champs partiels
 
@@ -461,7 +458,7 @@ Les images ne font pas partie du calcul du stock et ne modifient jamais les donn
 - Les métadonnées des documents sont conservées depuis la collection `Documents`. Elles permettent d'identifier le type de document et de calculer une empreinte de version à partir des métadonnées disponibles (`tm`, `tp`, `lt`, `ct`, `wd`, `ht`, `or`, `ty`).
 - Le contenu binaire est récupéré à la demande par la méthode PLOUD `getdocument`, via la route document dédiée. La requête est signée selon le protocole du client PLOC ; la réponse est un flux binaire, pas un objet JSON.
 - Seuls les documents référencés par au moins un Wine sont téléchargés. Les documents sans référence image ne sont pas aspirés.
-- Les formats image reconnus sont JPEG, PNG, GIF et WebP. La validation s'appuie sur la signature binaire ; un type MIME générique n'empêche pas un fichier image valide d'être accepté. Les documents identifiés comme PDF, texte, audio ou vidéo sont rejetés. La taille maximale acceptée est de 20 Mio par image.
+- Les formats image reconnus sont JPEG, PNG, GIF et WebP. La validation s'appuie sur la signature binaire ; un type MIME générique n'empêche pas un fichier image valide d'être accepté. Les documents identifiés comme PDF, texte, audio ou vidéo sont rejetés. La taille maximale acceptée est de 3 Mio par image.
 
 ### 9.2 Cache et actualisation
 
@@ -469,11 +466,11 @@ Les images sont stockées dans un cache privé propre à l'entrée de configurat
 
 Le nom de fichier inclut une empreinte du document. Si les métadonnées changent pour un même identifiant de document, une nouvelle version est téléchargée et le chemin servi change également. Le frontend peut ainsi détecter une URL différente et recharger l'image même lorsque l'identifiant PLOUD reste identique.
 
-Une erreur de téléchargement d'image ne fait pas échouer la synchronisation de l'inventaire. L'image existante reste disponible lorsqu'elle est valide ; un nouvel essai sera effectué lors d'une synchronisation ultérieure.
+Une erreur de téléchargement d'image ne fait pas échouer la synchronisation de l'inventaire. L'image existante reste disponible lorsqu'elle est valide ; un nouvel essai sera effectué lors d'une synchronisation ultérieure. Avant toute réutilisation et avant tout envoi au client, les fichiers du cache sont vérifiés : fichier ordinaire non symbolique, taille maximale de 3 Mio et signature binaire correspondant à l'extension. Une image qui échoue à ces contrôles devient indisponible et sera retéléchargée lors d'une prochaine synchronisation.
 
 ### 9.3 Suppressions et nettoyage
 
-Après une synchronisation d'images réussie, le cache est élagué : les fichiers qui ne correspondent plus à une référence `im` ou `ci`, les documents explicitement supprimés (type PLOUD `Document = 115`) et les anciennes versions remplacées sont supprimés. Les suppressions ne sont pas déduites d'une simple absence dans un delta d'inventaire ; elles reposent sur les références et suppressions documentaires effectivement connues.
+Après la synchronisation des images, le cache est réconcilié avec l'ensemble des références `im` et `ci` courantes : les fichiers orphelins, temporaires, invalides ou trop volumineux, les liens symboliques ainsi que les doublons et anciennes versions sont supprimés. Au plus un fichier image valide est conservé par document référencé. Les documents explicitement supprimés (type PLOUD `Document = 115`) sont retirés immédiatement. Les suppressions ne sont pas déduites d'une simple absence dans un delta d'inventaire ; elles reposent sur les références et suppressions documentaires effectivement connues.
 
 La suppression de l'entrée de configuration Home Assistant supprime son répertoire de cache image. Un simple déchargement ou rechargement de l'entrée ne supprime pas les images. Le cache reste local et n'est jamais envoyé à PLOUD.
 

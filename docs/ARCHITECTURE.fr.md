@@ -21,7 +21,7 @@ Les sources du frontend sont maintenues dans un dépôt privé distinct, mais le
 
 Chaque entrée possède ses données d'activation, son coordinateur, son inventaire persistant, son curseur de synchronisation et son cache privé d'images. Plusieurs entrées sont prises en charge ; aucun état ne doit fuiter d'un compte à l'autre.
 
-Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'UUID d'appareil PLOUD enregistré dans l'entrée de configuration.
+Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'UUID d'appareil PLOUD enregistré dans l'entrée de configuration. Le rejet du jeton PLOUD est reconnu pour les réponses HTTP 401 ainsi que pour les réponses HTTP 403 accompagnées du code d'erreur `10` ou `20`, afin que le mécanisme de réauthentification de l'entrée puisse traiter les réponses actuelles comme historiques.
 
 ## Frontière d'authentification
 
@@ -34,6 +34,12 @@ Lors de l'initialisation, l'intégration effectue les opérations suivantes :
 5. Démarrer la première synchronisation en lecture seule.
 
 Les endpoints concrets ainsi que les détails privés de requête et de signature restent des détails d'implémentation : les interfaces amont ne sont pas documentées et peuvent évoluer. Ne pas les présenter comme une API publique prise en charge. Les sources de référence sont `auth.py`, `ploud.py` et `const.py`.
+
+## Traitement des réponses HTTP et diagnostics
+
+Les réponses JSON externes sont lues progressivement au moyen du lecteur à taille bornée défini dans `http.py`. Les réponses de connexion PLOC et d'activation PLOUD sont limitées à 1 Mio ; les réponses de synchronisation PLOUD à 32 Mio ; les corps d'erreur d'authentification des documents PLOUD à 1 Mio. Le lecteur vérifie le `Content-Length` lorsqu'il est valide et applique également la limite pendant la lecture du flux : un en-tête absent ou inexact ne permet donc pas de contourner cette protection. Les réponses trop volumineuses ou mal formées suivent les chemins d'erreur d'authentification ou de transport prévus, sans être acceptées comme données partielles.
+
+Les journaux de diagnostic évitent de déverser les enregistrements PLOUD complets ou les valeurs individuelles de la cave. Les diagnostics de synchronisation et de stock conservent des compteurs agrégés et des informations d'état plutôt que les noms de vins, les identifiants d'enregistrements ou les calculs de stock par vin. Cela réduit l'exposition des données dans les journaux, sans garantir que chaque entrée de journal opérationnelle soit dépourvue de contexte sensible ; vérifier et anonymiser les journaux avant tout partage.
 
 ## Cycle de synchronisation
 
@@ -64,7 +70,7 @@ Home Assistant réserve les abonnements aux événements personnalisés aux admi
 
 ## Stockage de l'inventaire et des images
 
-L'instantané d'inventaire et le curseur de synchronisation correspondant sont stockés avec le Store persistant de Home Assistant. Le cache d'images est séparé, privé à l'entrée de configuration et servi uniquement par un endpoint authentifié.
+L'instantané d'inventaire et le curseur de synchronisation correspondant sont stockés avec le Store persistant de Home Assistant. Le cache d'images est séparé, privé à l'entrée de configuration et servi uniquement par un endpoint authentifié. La synchronisation le réconcilie avec les références `im`/`ci` des vins ; les fichiers sont contrôlés (fichier ordinaire, signature du format et limite de 3 Mio) avant réutilisation comme avant leur exposition.
 
 Les téléchargements d'images sont facultatifs et ne doivent pas faire échouer une synchronisation d'inventaire valide. Une mise à jour de document modifie l'URL locale de l'image afin que les clients puissent invalider une URL objet déjà mise en cache. La suppression d'une entrée supprime son inventaire et son cache d'images.
 

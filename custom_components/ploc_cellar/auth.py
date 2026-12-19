@@ -22,6 +22,11 @@ from .const import (
     PLOC_VERSION,
     PLOUD_HMAC_KEY,
 )
+from .http import (
+    InvalidJSONResponseError,
+    ResponseTooLargeError,
+    async_read_json_response,
+)
 
 
 class PlocAuthError(Exception):
@@ -205,9 +210,21 @@ async def _post_json(
             timeout=ClientTimeout(total=30),
         ) as response:
             try:
-                data: object = await response.json(content_type=None)
-            except (ValueError, TypeError):
+                data = await async_read_json_response(
+                    response.content,
+                    max_bytes=1024 * 1024,
+                    content_length=response.headers.get("Content-Length")
+                )
+            except InvalidJSONResponseError:
                 data = None
+            except ResponseTooLargeError as err:
+                if response.status in (408, 425, 429) or response.status >= 500:
+                    raise PlocConnectionError(
+                        f"{operation} endpoint returned an oversized response"
+                    ) from err
+                raise PlocAuthError(
+                    f"{operation} returned an oversized response"
+                ) from err
             detail = _response_detail(data)
             context = _http_context(response, url, detail)
             if response.status in (401, 403):

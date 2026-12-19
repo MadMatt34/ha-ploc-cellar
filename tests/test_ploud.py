@@ -1,9 +1,16 @@
 """Unit tests for PLOUD delta parsing and inventory integrity."""
 from __future__ import annotations
 
+import asyncio
+import logging
+from typing import Any, cast
+
 import pytest
+from aiohttp import ClientSession
+from ploc_cellar import ploud
 from ploc_cellar.models import Cellar, Order, Rack, RackItem, Wine
 from ploc_cellar.ploud import (
+    PloudAuthError,
     PLOUDCollections,
     PloudError,
     PloudIncompleteDelta,
@@ -45,6 +52,108 @@ def _wine(
         owner_id=owner_id,
     )
 
+
+
+
+def test_apply_sync_debug_logging_does_not_expose_wine_payloads(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """PLOUD parsing logs aggregate information, never full Wine records."""
+    with caplog.at_level(logging.DEBUG, logger=ploud.__name__):
+        apply_sync(
+            Cellar(),
+            {
+                "Wines": [
+                    {
+                        "id": "private-wine-id",
+                        "name": "Private cellar wine",
+                        "bottles": 2,
+                        "comment": "Private cellar note",
+                    }
+                ]
+            },
+            2,
+        )
+
+    assert "Private cellar wine" not in caplog.text
+    assert "Private cellar note" not in caplog.text
+    assert "private-wine-id" not in caplog.text
+    assert "raw=" not in caplog.text
+
+class _SyncContent:
+    """Streaming response body for the PLOUD HTTP boundary test."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+        self.offset = 0
+
+    async def read(self, n: int) -> bytes:
+        chunk = self.body[self.offset : self.offset + n]
+        self.offset += len(chunk)
+        return chunk
+
+
+class _SyncResponse:
+    """Minimal PLOUD response context manager."""
+
+    def __init__(self, body: bytes, status: int = 200) -> None:
+        self.headers: dict[str, str] = {}
+        self.status = status
+        self.content = _SyncContent(body)
+
+    async def __aenter__(self) -> _SyncResponse:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: object,
+    ) -> None:
+        return None
+
+
+class _SyncSession:
+    """Return one controlled response for a PLOUD sync request."""
+
+    def __init__(self, response: _SyncResponse) -> None:
+        self.response = response
+
+    def post(self, url: str, **kwargs: Any) -> _SyncResponse:
+        return self.response
+
+
+@pytest.mark.parametrize(
+    ("status", "error_type", "message"),
+    [
+        (200, PloudError, "exceeds the configured size limit"),
+        (401, PloudAuthError, "rejected the access token"),
+    ],
+)
+def test_async_sync_rejects_oversized_response(
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    error_type: type[Exception],
+    message: str,
+) -> None:
+    """PLOUD sync bounds bodies while preserving token-rejection handling."""
+    monkeypatch.setattr(ploud, "_MAX_SYNC_RESPONSE_BYTES", 32)
+    session = cast(
+        ClientSession,
+        _SyncSession(_SyncResponse(b"x" * 33, status=status)),
+    )
+
+    with pytest.raises(error_type, match=message):
+        asyncio.run(
+            ploud.async_sync(
+                session,
+                server="https://ploud.example",
+                token="token",
+                device="device",
+                language="en",
+                cursor=1,
+            )
+        )
 
 def test_partial_rack_update_preserves_existing_name() -> None:
     """An omitted Rack name in a delta must not erase the cached name."""

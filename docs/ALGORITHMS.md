@@ -142,7 +142,7 @@ A full response is a snapshot: the candidate model starts from an empty cellar. 
 
 A delta is applied to a copy of the last validated model. The active model and its cursor change only after validation and verified persistence.
 
-A full response must contain `Wines`, `Racks`, `RackItems`, `Orders` and `Owners`. RackItem references must resolve within the snapshot. A full snapshot that still contains an unknown Rack or Wine reference is rejected.
+A full response may omit any of the `Wines`, `Racks`, `RackItems`, `Orders` or `Owners` collections when that collection is empty; omitted collections are normalized to empty collections for full snapshots only. A present collection must still be valid. RackItem references must resolve within the snapshot. A full snapshot that still contains an unknown Rack or Wine reference is rejected.
 
 ### 5.2 Partial-field merging
 
@@ -280,7 +280,7 @@ Images are not part of stock calculations and never modify cellar data. They are
 - Document metadata is retained from the `Documents` collection. It identifies the document type and supports a version fingerprint based on available metadata (`tm`, `tp`, `lt`, `ct`, `wd`, `ht`, `or`, `ty`).
 - Binary content is fetched on demand through the PLOUD `getdocument` method and its dedicated document route. The request is signed according to the PLOC client protocol; the response is a binary stream, not JSON.
 - Only documents referenced by at least one Wine are downloaded. Unreferenced documents are not bulk-downloaded.
-- Supported image formats are JPEG, PNG, GIF and WebP. Validation uses the binary signature; a generic MIME type does not prevent a valid image from being accepted. Documents identified as PDF, text, audio or video are rejected. The maximum accepted image size is 20 MiB.
+- Supported image formats are JPEG, PNG, GIF and WebP. Validation uses the binary signature; a generic MIME type does not prevent a valid image from being accepted. Documents identified as PDF, text, audio or video are rejected. The maximum accepted image size is 3 MiB.
 
 ### 9.2 Cache and refresh
 
@@ -288,11 +288,11 @@ Images are stored in a private cache scoped to the config entry, under `.storage
 
 The filename includes a document fingerprint. If metadata changes for the same document ID, a new version is downloaded and the served path changes. The frontend can therefore detect a different URL and reload the image even when the PLOUD document ID remains unchanged.
 
-An image download failure does not fail inventory synchronization. A valid existing image remains available; another attempt is made during a later synchronization.
+An image download failure does not fail inventory synchronization. A valid existing image remains available; another attempt is made during a later synchronization. Before reuse and before serving, cached files are checked as regular non-symlink files, against the 3 MiB limit and against the signature matching their filename extension. A failed check makes the image unavailable and triggers a new download when synchronization next runs.
 
 ### 9.3 Deletion and cleanup
 
-After a successful image synchronization, the cache is pruned: files no longer matching an `im` or `ci` reference, explicitly deleted documents (PLOUD type `Document = 115`) and replaced older versions are removed. Deletions are not inferred from simple absence in an inventory delta; they rely on known document references and explicit document deletions.
+After image synchronization, the cache is reconciled with the complete set of current `im` and `ci` references: unreferenced files, temporary files, invalid or oversized images, symbolic links and duplicate/older cached versions are removed. At most one valid image file is retained per referenced document. Explicitly deleted documents (PLOUD type `Document = 115`) are removed immediately. Deletions are not inferred from simple absence in an inventory delta; they rely on known document references and explicit document deletions.
 
 Removing a Home Assistant config entry deletes its image-cache directory. Unloading or reloading an entry does not delete images. The cache remains local and is never sent to PLOUD.
 

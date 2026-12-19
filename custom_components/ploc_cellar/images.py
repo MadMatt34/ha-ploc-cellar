@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-_MAX_IMAGE_BYTES = 20 * 1024 * 1024
+_MAX_IMAGE_BYTES = 3 * 1024 * 1024
 _DOWNLOAD_CONCURRENCY = 4
 _METADATA_FIELDS = ("tm", "tp", "lt", "ct", "wd", "ht", "or", "ty")
 _IMAGE_SIGNATURES: tuple[tuple[bytes, str], ...] = (
@@ -128,17 +128,32 @@ def _cache_prefix(document_id: str) -> str:
     return hashlib.sha256(document_id.encode()).hexdigest()
 
 
+def _is_valid_cached_image(path: Path) -> bool:
+    """Check cached file size, regular-file status and matching image signature."""
+    try:
+        if path.is_symlink() or not path.is_file():
+            return False
+        if not 0 < path.stat().st_size <= _MAX_IMAGE_BYTES:
+            return False
+        with path.open("rb") as image_file:
+            signature = image_file.read(12)
+    except OSError:
+        return False
+
+    return _image_extension(signature) == path.suffix
+
+
 def find_cached_image(directory: Path, document_id: str) -> Path | None:
-    """Find the cached image for a document without exposing its raw ID as a path."""
+    """Find the newest valid cached image without exposing its raw ID as a path."""
     prefix = _cache_prefix(document_id) + "-"
     if not directory.is_dir():
         return None
     candidates = sorted(
         path
         for path in directory.iterdir()
-        if path.is_file()
-        and path.name.startswith(prefix)
+        if path.name.startswith(prefix)
         and path.suffix in {".jpg", ".png", ".gif", ".webp"}
+        and _is_valid_cached_image(path)
     )
     return candidates[-1] if candidates else None
 
@@ -187,17 +202,37 @@ def _store_image(
 
 
 def _cleanup_unreferenced(directory: Path, referenced: set[str]) -> None:
-    """Remove cache files no longer referenced by any Wine image field."""
+    """Reconcile cache files with references and retain one valid version per ID."""
     if not directory.is_dir():
         return
+
     prefixes = {_cache_prefix(identifier) + "-" for identifier in referenced}
+    candidates: dict[str, list[Path]] = {prefix: [] for prefix in prefixes}
     for path in directory.iterdir():
+        if path.is_symlink():
+            path.unlink(missing_ok=True)
+            continue
         if not path.is_file():
             continue
-        if path.name.endswith(".tmp") or not any(
-            path.name.startswith(prefix) for prefix in prefixes
-        ):
+        if path.name.endswith(".tmp"):
             path.unlink(missing_ok=True)
+            continue
+
+        prefix = next(
+            (item for item in prefixes if path.name.startswith(item)),
+            None,
+        )
+        if prefix is None:
+            path.unlink(missing_ok=True)
+            continue
+        candidates[prefix].append(path)
+
+    for paths in candidates.values():
+        valid_paths = sorted(path for path in paths if _is_valid_cached_image(path))
+        keep = valid_paths[-1] if valid_paths else None
+        for path in paths:
+            if path != keep:
+                path.unlink(missing_ok=True)
 
 
 async def async_sync_images(

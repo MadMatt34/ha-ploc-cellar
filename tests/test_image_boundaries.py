@@ -47,7 +47,8 @@ def test_image_download_enforces_the_exact_size_limit(
     size: int,
     is_cached: bool,
 ) -> None:
-    """A 20 MiB image is accepted and a one-byte-larger image is rejected."""
+    """A 3 MiB image is accepted and a one-byte-larger image is rejected."""
+    assert images_module._MAX_IMAGE_BYTES == 3 * 1024 * 1024
     document_id = "4fe6124e-6d59-45b5-9dcd-67f3fcdcda0a"
 
     async def fake_download(*args: Any, **kwargs: Any) -> bytes:

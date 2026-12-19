@@ -23,7 +23,7 @@ Frontend sources are maintained in a separate private repository, but the compil
 
 Each config entry owns its account activation data, coordinator, persistent inventory, synchronization cursor and private image cache. Multiple entries are supported; state must never leak between accounts.
 
-The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry.
+The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry. PLOUD token rejection is recognized for HTTP 401 responses and HTTP 403 responses carrying error code `10` or `20`, allowing the config-entry reauthentication flow to handle both current and legacy rejection responses.
 
 ## Authentication boundary
 
@@ -36,6 +36,12 @@ The integration performs these operations during setup:
 5. Start the first read-only synchronization.
 
 The concrete endpoints and private request/signature details are intentionally treated as implementation details: the upstream interfaces are undocumented and may change. Do not describe them as a supported public API. The authoritative implementation is in `auth.py`, `ploud.py` and `const.py`.
+
+## HTTP response handling and diagnostics
+
+External JSON responses are read incrementally through the bounded reader in `http.py`. Authentication and PLOUD activation responses are limited to 1 MiB; PLOUD synchronization responses are limited to 32 MiB; PLOUD document-authentication error bodies are limited to 1 MiB. The reader checks a valid `Content-Length` when available and also enforces the limit while streaming, so a missing or inaccurate header cannot bypass the bound. Oversized or malformed responses follow the existing authentication/transport error paths rather than being accepted as partial data.
+
+Diagnostic logging avoids dumping complete PLOUD records or individual cellar values. Synchronization and stock diagnostics retain aggregate counts and status information instead of wine names, record identifiers or per-wine stock calculations. This reduces exposure in logs but is not a guarantee that every operational log entry is free of sensitive context; review and redact logs before sharing them.
 
 ## Synchronization lifecycle
 
@@ -66,7 +72,7 @@ Home Assistant restricts custom-event subscriptions to administrators, so the fr
 
 ## Inventory and image storage
 
-The inventory snapshot and its matching synchronization cursor are stored using Home Assistant's persistent Store. The image cache is separate, private to the config entry and served only through an authenticated endpoint.
+The inventory snapshot and its matching synchronization cursor are stored using Home Assistant's persistent Store. The image cache is separate, private to the config entry and served only through an authenticated endpoint. Image synchronization reconciles it against the current Wine `im`/`ci` references; cached files are validated for regular-file status, format signature and the 3 MiB size limit both before reuse and before serving.
 
 Image downloads are best-effort and must not cause a valid inventory synchronization to fail. A document update changes the served image URL so clients can invalidate an existing browser object URL. Removing a config entry removes its inventory and image cache.
 
