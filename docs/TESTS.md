@@ -40,7 +40,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_sensor.py` | Sensor values, availability, stale timestamp attributes and entity creation |
 | `test_button.py` | Differential/full synchronization button behavior and failure propagation |
 | `test_images.py` | Image metadata, download/cache, replacement and deletion lifecycle |
-| `test_images_edges.py` | Invalid metadata, unsupported documents, cache cleanup and filesystem failures |
+| `test_images_edges.py` | Invalid metadata, unsupported documents, cache/reference reconciliation, corrupt and oversized cache rejection, recovery downloads and filesystem failures |
 | `test_image_boundaries.py` | Image size and content-type boundaries |
 | `test_image_lifecycle.py` | Image cache cleanup on config-entry lifecycle |
 | `test_views.py` | Authenticated image endpoint, invalid document requests and executor-based cache lookup |
