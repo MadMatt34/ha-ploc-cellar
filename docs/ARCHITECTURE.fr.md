@@ -70,7 +70,7 @@ Home Assistant réserve les abonnements aux événements personnalisés aux admi
 
 ## Stockage de l'inventaire et des images
 
-L'instantané d'inventaire et le curseur de synchronisation correspondant sont stockés avec le Store persistant de Home Assistant. Le cache d'images est séparé, privé à l'entrée de configuration et servi uniquement par un endpoint authentifié.
+L'instantané d'inventaire et le curseur de synchronisation correspondant sont stockés avec le Store persistant de Home Assistant. Le cache d'images est séparé, privé à l'entrée de configuration et servi uniquement par un endpoint authentifié. La synchronisation le réconcilie avec les références `im`/`ci` des vins ; les fichiers sont contrôlés (fichier ordinaire, signature du format et limite de 3 Mio) avant réutilisation comme avant leur exposition.
 
 Les téléchargements d'images sont facultatifs et ne doivent pas faire échouer une synchronisation d'inventaire valide. Une mise à jour de document modifie l'URL locale de l'image afin que les clients puissent invalider une URL objet déjà mise en cache. La suppression d'une entrée supprime son inventaire et son cache d'images.
 
