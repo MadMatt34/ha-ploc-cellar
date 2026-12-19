@@ -21,38 +21,16 @@ class _ResponseContent(Protocol):
         ...
 
 
-class _ResponseHeaders(Protocol):
-    """The response header lookup interface used by aiohttp."""
-
-    def get(self, key: str) -> str | None:
-        """Return a header value when present."""
-        ...
-
-
-class JSONResponse(Protocol):
-    """The response fields required for bounded JSON decoding."""
-
-    @property
-    def headers(self) -> _ResponseHeaders:
-        """Return the response headers."""
-        ...
-
-    @property
-    def content(self) -> _ResponseContent:
-        """Return the streaming response content."""
-        ...
-
-
 async def async_read_json_response(
-    response: JSONResponse,
+    content: _ResponseContent,
     *,
     max_bytes: int,
+    content_length: str | None = None,
 ) -> object:
     """Read and decode a JSON response without buffering beyond max_bytes."""
     if max_bytes <= 0:
         raise ValueError("max_bytes must be positive")
 
-    content_length = response.headers.get("Content-Length")
     if content_length is not None:
         try:
             declared_size = int(content_length)
@@ -65,7 +43,7 @@ async def async_read_json_response(
 
     body = bytearray()
     while True:
-        chunk = await response.content.read(
+        chunk = await content.read(
             min(64 * 1024, max_bytes + 1 - len(body))
         )
         if not chunk:
