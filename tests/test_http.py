@@ -78,7 +78,7 @@ def test_json_response_rejects_invalid_json() -> None:
     response = _Response(b"{invalid}")
 
     with pytest.raises(InvalidJSONResponseError):
-        asyncio.run(async_read_json_response(response, max_bytes=32))
+        asyncio.run(async_read_json_response(response.content, max_bytes=32))
 
 
 def test_json_response_requires_positive_limit() -> None:
