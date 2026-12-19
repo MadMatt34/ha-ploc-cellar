@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any, cast
 
 import pytest
@@ -51,6 +52,32 @@ def _wine(
     )
 
 
+
+
+def test_apply_sync_debug_logging_does_not_expose_wine_payloads(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """PLOUD parsing logs aggregate information, never full Wine records."""
+    with caplog.at_level(logging.DEBUG, logger=ploud.__name__):
+        apply_sync(
+            Cellar(),
+            {
+                "Wines": [
+                    {
+                        "id": "private-wine-id",
+                        "name": "Private cellar wine",
+                        "bottles": 2,
+                        "comment": "Private cellar note",
+                    }
+                ]
+            },
+            2,
+        )
+
+    assert "Private cellar wine" not in caplog.text
+    assert "Private cellar note" not in caplog.text
+    assert "private-wine-id" not in caplog.text
+    assert "raw=" not in caplog.text
 
 class _SyncContent:
     """Streaming response body for the PLOUD HTTP boundary test."""
