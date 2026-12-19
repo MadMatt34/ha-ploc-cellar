@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
-
 import pytest
 
 from ploc_cellar.http import (
@@ -20,14 +18,10 @@ class _Content:
         self.body = body
         self.bytes_yielded = 0
 
-    def iter_chunked(self, n: int) -> AsyncIterator[bytes]:
-        async def chunks() -> AsyncIterator[bytes]:
-            for offset in range(0, len(self.body), n):
-                chunk = self.body[offset : offset + n]
-                self.bytes_yielded += len(chunk)
-                yield chunk
-
-        return chunks()
+    async def read(self, n: int) -> bytes:
+        chunk = self.body[self.bytes_yielded : self.bytes_yielded + n]
+        self.bytes_yielded += len(chunk)
+        return chunk
 
 
 class _Response:
@@ -68,7 +62,7 @@ def test_json_response_rejects_streamed_body_without_content_length() -> None:
     with pytest.raises(ResponseTooLargeError):
         asyncio.run(async_read_json_response(response, max_bytes=32))
 
-    assert response.content.bytes_yielded <= 64 * 1024
+    assert response.content.bytes_yielded == 33
 
 
 def test_json_response_rejects_invalid_json() -> None:
