@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Awaitable
-from typing import Protocol
+from collections.abc import Coroutine, Mapping
+from typing import Any, Protocol
 
 
 class ResponseTooLargeError(ValueError):
@@ -17,22 +17,20 @@ class InvalidJSONResponseError(ValueError):
 class _ResponseContent(Protocol):
     """The streaming response content interface used by aiohttp."""
 
-    def read(self, n: int) -> Awaitable[bytes]:
+    def read(self, n: int) -> Coroutine[Any, Any, bytes]:
         """Read at most n bytes from the response body."""
-
-
-class _ResponseHeaders(Protocol):
-    """The response header lookup required for bounded JSON decoding."""
-
-    def get(self, key: str) -> str | None:
-        """Return one response header when present."""
 
 
 class JSONResponse(Protocol):
     """The response fields required for bounded JSON decoding."""
 
-    headers: _ResponseHeaders
-    content: _ResponseContent
+    @property
+    def headers(self) -> Mapping[str, str]:
+        """Return the response headers."""
+
+    @property
+    def content(self) -> _ResponseContent:
+        """Return the streaming response content."""
 
 
 async def async_read_json_response(
