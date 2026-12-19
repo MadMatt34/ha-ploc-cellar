@@ -1,7 +1,12 @@
 """Unit tests for PLOUD delta parsing and inventory integrity."""
 from __future__ import annotations
 
+import asyncio
+from typing import Any, cast
+
 import pytest
+from aiohttp import ClientSession
+from ploc_cellar import ploud
 from ploc_cellar.models import Cellar, Order, Rack, RackItem, Wine
 from ploc_cellar.ploud import (
     PLOUDCollections,
@@ -45,6 +50,71 @@ def _wine(
         owner_id=owner_id,
     )
 
+
+
+class _SyncContent:
+    """Streaming response body for the PLOUD HTTP boundary test."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+        self.offset = 0
+
+    async def read(self, n: int) -> bytes:
+        chunk = self.body[self.offset : self.offset + n]
+        self.offset += len(chunk)
+        return chunk
+
+
+class _SyncResponse:
+    """Minimal successful PLOUD response context manager."""
+
+    status = 200
+    headers: dict[str, str] = {}
+
+    def __init__(self, body: bytes) -> None:
+        self.content = _SyncContent(body)
+
+    async def __aenter__(self) -> _SyncResponse:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: object,
+    ) -> None:
+        return None
+
+
+class _SyncSession:
+    """Return one controlled response for a PLOUD sync request."""
+
+    def __init__(self, response: _SyncResponse) -> None:
+        self.response = response
+
+    def post(self, url: str, **kwargs: Any) -> _SyncResponse:
+        return self.response
+
+
+def test_async_sync_rejects_oversized_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    """PLOUD sync translates the bounded-reader failure into a safe domain error."""
+    monkeypatch.setattr(ploud, "_MAX_SYNC_RESPONSE_BYTES", 32)
+    session = cast(
+        ClientSession,
+        _SyncSession(_SyncResponse(b"x" * 33)),
+    )
+
+    with pytest.raises(PloudError, match="exceeds the configured size limit"):
+        asyncio.run(
+            ploud.async_sync(
+                session,
+                server="https://ploud.example",
+                token="token",
+                device="device",
+                language="en",
+                cursor=1,
+            )
+        )
 
 def test_partial_rack_update_preserves_existing_name() -> None:
     """An omitted Rack name in a delta must not erase the cached name."""
