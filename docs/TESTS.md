@@ -17,7 +17,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_entity_identity.py` | Stable device and entity identifiers per config entry |
 | `test_entry_removal.py` | Removal of persistent data and image cache when a config entry is deleted |
 | `test_frontend.py` | Lovelace bundle registration, static path and YAML-mode behavior |
-| `test_full_sync_regressions.py` | Full-snapshot recovery, omitted empty collections and full synchronization lifecycle regressions |
+| `test_full_sync_regressions.py` | Full-snapshot recovery and full synchronization lifecycle regressions |
 | `test_interval_regressions.py` | Validation and normalization of the current whole-hour synchronization interval |
 | `test_translations.py` | Presence and consistency of Home Assistant translations |
 | `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, response validation, oversized response handling and transport failures |
