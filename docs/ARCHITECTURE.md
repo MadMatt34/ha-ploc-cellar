@@ -72,7 +72,7 @@ Home Assistant restricts custom-event subscriptions to administrators, so the fr
 
 ## Inventory and image storage
 
-The inventory snapshot and its matching synchronization cursor are stored using Home Assistant's persistent Store. The image cache is separate, private to the config entry and served only through an authenticated endpoint.
+The inventory snapshot and its matching synchronization cursor are stored using Home Assistant's persistent Store. The image cache is separate, private to the config entry and served only through an authenticated endpoint. Image synchronization reconciles it against the current Wine `im`/`ci` references; cached files are validated for regular-file status, format signature and the 3 MiB size limit both before reuse and before serving.
 
 Image downloads are best-effort and must not cause a valid inventory synchronization to fail. A document update changes the served image URL so clients can invalidate an existing browser object URL. Removing a config entry removes its inventory and image cache.
 
