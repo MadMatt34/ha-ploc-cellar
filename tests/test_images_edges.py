@@ -144,6 +144,55 @@ def test_safe_image_path_rejects_path_traversal(tmp_path: Path) -> None:
     """Opaque document identifiers cannot escape the cache directory."""
     assert safe_image_path(tmp_path, "../secret") is None
 
+def test_cache_reconciliation_removes_orphans_invalid_files_and_old_versions(
+    tmp_path: Path,
+) -> None:
+    """Only one valid image for each current reference remains in the cache."""
+    document_id = "4fe6124e-6d59-45b5-9dcd-67f3fcdcda0a"
+    prefix = hashlib.sha256(document_id.encode()).hexdigest()
+    old_version = tmp_path / f"{prefix}-a.jpg"
+    current_version = tmp_path / f"{prefix}-b.jpg"
+    invalid_signature = tmp_path / f"{prefix}-c.jpg"
+    oversized = tmp_path / f"{prefix}-d.jpg"
+    orphan = tmp_path / "orphan.jpg"
+    temporary = tmp_path / f"{prefix}-partial.jpg.tmp"
+
+    old_version.write_bytes(b"\\xff\\xd8\\xffold")
+    current_version.write_bytes(b"\\xff\\xd8\\xffcurrent")
+    invalid_signature.write_bytes(b"not-an-image")
+    oversized.write_bytes(
+        b"\\xff\\xd8\\xff" + b"x" * images_module._MAX_IMAGE_BYTES
+    )
+    orphan.write_bytes(b"\\xff\\xd8\\xfforphan")
+    temporary.write_bytes(b"partial")
+
+    _cleanup_unreferenced(tmp_path, {document_id})
+
+    assert current_version.is_file()
+    assert not old_version.exists()
+    assert not invalid_signature.exists()
+    assert not oversized.exists()
+    assert not orphan.exists()
+    assert not temporary.exists()
+    assert find_cached_image(tmp_path, document_id) == current_version
+
+
+def test_safe_image_path_rejects_corrupt_or_oversized_cache_files(
+    tmp_path: Path,
+) -> None:
+    """The authenticated image view cannot serve corrupt or oversized files."""
+    document_id = "4fe6124e-6d59-45b5-9dcd-67f3fcdcda0a"
+    prefix = hashlib.sha256(document_id.encode()).hexdigest()
+    cached = tmp_path / f"{prefix}-version.jpg"
+
+    cached.write_bytes(b"not-an-image")
+    assert safe_image_path(tmp_path, document_id) is None
+
+    cached.write_bytes(
+        b"\\xff\\xd8\\xff" + b"x" * images_module._MAX_IMAGE_BYTES
+    )
+    assert safe_image_path(tmp_path, document_id) is None
+
 
 def test_non_image_document_metadata_removes_cached_photo(
     tmp_path: Path,
