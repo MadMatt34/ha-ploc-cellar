@@ -4,7 +4,6 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-
 from ploc_cellar.http import (
     InvalidJSONResponseError,
     ResponseTooLargeError,
