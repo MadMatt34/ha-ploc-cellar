@@ -190,16 +190,6 @@ def _source_field(
     return found, fallback
 
 
-def _source_value(
-    raw: JsonObject,
-    fields: JsonObject,
-    *names: str,
-) -> object:
-    """Read a display-ready field from a PLOUD record or its expanded fields."""
-    _, value = _source_field(raw, fields, *names)
-    return value
-
-
 def _merged_optional_text(
     raw: JsonObject,
     fields: JsonObject,
