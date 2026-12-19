@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from pathlib import Path
 from typing import Any, cast
 
@@ -17,9 +18,10 @@ from ploc_cellar.coordinator import (
     PlocCellarCoordinator,
     UpdateFailed,
     _build_sync_changes,
+    _log_stock_diagnostics,
     _validate_full_sync,
 )
-from ploc_cellar.models import Cellar, JsonValue, Rack, RackItem
+from ploc_cellar.models import Cellar, JsonValue, Rack, RackItem, Wine
 from ploc_cellar.ploud import PloudAuthError, PLOUDCollections, PloudError
 
 
@@ -102,6 +104,44 @@ def _coordinator(cellar: Cellar, store: _FakeStore) -> PlocCellarCoordinator:
     coordinator.language = "fr"
     return coordinator
 
+
+
+def test_stock_debug_logging_does_not_expose_individual_wines(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Debug diagnostics retain aggregate counts without wine names or IDs."""
+    wine = Wine(
+        id="private-wine-id",
+        name="Private cellar wine",
+        bottles=3,
+        bottles_in_cellar=1,
+        vintage=None,
+        appellation=None,
+        color=None,
+        color_rgb=None,
+        classification=None,
+        region=None,
+        country=None,
+        grapes=None,
+        cuvee=None,
+        comment=None,
+        alcohol_percent=None,
+        service_temperature_min=None,
+        service_temperature_max=None,
+        bottle_format=None,
+        bottle_volume_l=None,
+        ploud_pid=None,
+        domain=None,
+        owner_id=None,
+    )
+    cellar = Cellar(wines={wine.id: wine})
+
+    with caplog.at_level(logging.DEBUG, logger=coordinator_module.__name__):
+        _log_stock_diagnostics("test", cellar)
+
+    assert "wines=1" in caplog.text
+    assert "Private cellar wine" not in caplog.text
+    assert "private-wine-id" not in caplog.text
 
 def test_verified_save_rejects_mismatched_read_back() -> None:
     """A write is not committed when Store read-back differs from its payload."""
