@@ -23,7 +23,7 @@ Frontend sources are maintained in a separate private repository, but the compil
 
 Each config entry owns its account activation data, coordinator, persistent inventory, synchronization cursor and private image cache. Multiple entries are supported; state must never leak between accounts.
 
-The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry.
+The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry. PLOUD token rejection is recognized for HTTP 401 responses and HTTP 403 responses carrying error code `10` or `20`, allowing the config-entry reauthentication flow to handle both current and legacy rejection responses.
 
 ## Authentication boundary
 
