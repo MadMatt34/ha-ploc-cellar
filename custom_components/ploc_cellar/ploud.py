@@ -28,6 +28,11 @@ from .const import (
     PLOUD_SYNC_PATH,
     PLOUD_VERSION,
 )
+from .http import (
+    InvalidJSONResponseError,
+    ResponseTooLargeError,
+    async_read_json_response,
+)
 from .models import (
     Cellar,
     JsonObject,
@@ -42,6 +47,9 @@ type PLOUDCollections = dict[str, list[JsonObject]]
 type PLOUDReferenceIndex = dict[str, dict[str, JsonObject]]
 
 _LOGGER = logging.getLogger(__name__)
+
+_MAX_SYNC_RESPONSE_BYTES = 32 * 1024 * 1024
+_MAX_ERROR_RESPONSE_BYTES = 1024 * 1024
 
 
 class PloudError(Exception):
@@ -460,15 +468,9 @@ def _parse_wine(
         and bottles != compact_bottles
     ):
         _LOGGER.warning(
-            "PLOUD bottle-count fields disagree for wine %s (%s): "
-            "bottles=%r, bo=%r; using bottles=%d",
+            "PLOUD bottle-count fields disagree for wine %s; "
+            "using the expanded bottle count",
             wine_id,
-            _optional_text(_source_value(raw, fields, "name", "nm")) or (
-                previous.name if previous is not None else ""
-            ),
-            bottles_value,
-            compact_bottles_value,
-            bottles,
         )
 
     has_name, name_value = _source_field(raw, fields, "name", "nm")
@@ -811,8 +813,10 @@ async def async_get_document(
         ) as response:
             if response.status in (401, 403):
                 try:
-                    payload_raw: object = await response.json(content_type=None)
-                except (ValueError, TypeError):
+                    payload_raw = await async_read_json_response(
+                        response, max_bytes=_MAX_ERROR_RESPONSE_BYTES
+                    )
+                except (InvalidJSONResponseError, ResponseTooLargeError):
                     payload_raw = None
                 auth_payload = _as_json_object(payload_raw)
                 error_code = (
@@ -887,9 +891,15 @@ async def async_sync(
             timeout=ClientTimeout(total=120),
         ) as response:
             try:
-                payload_raw: object = await response.json(content_type=None)
-            except (ValueError, TypeError):
+                payload_raw = await async_read_json_response(
+                    response, max_bytes=_MAX_SYNC_RESPONSE_BYTES
+                )
+            except InvalidJSONResponseError:
                 payload_raw = None
+            except ResponseTooLargeError as err:
+                raise PloudError(
+                    "PLOUD sync response exceeds the configured size limit"
+                ) from err
 
             if response.status in (401, 403):
                 auth_payload = _as_json_object(payload_raw)
@@ -940,14 +950,6 @@ async def async_sync(
                     f"PLOUD collection {name} contains an invalid record"
                 )
             records.append(record)
-            if normalized_name in {
-                "wines", "racks", "rackitems", "orders", "deletedobjects"
-            }:
-                _LOGGER.debug(
-                    "PLOUD sync record received: collection=%s record=%r",
-                    name,
-                    record,
-                )
         collections[name] = records
 
     # PLOUD omits empty collections in full snapshots. Their absence means
@@ -1032,10 +1034,6 @@ def apply_sync(
             )
         ):
             unresolved_owner_ids.add(wine.owner_id)
-        _LOGGER.debug(
-            "PLOUD Wine applied: id=%s raw=%r previous=%r parsed=%r",
-            identifier, raw, previous, wine,
-        )
         # Keep every Wine reference, including zero-total-stock wines. A later
         # RackItem delta may assign one to a cellar position without repeating
         # its Wine object in the same response.
@@ -1161,10 +1159,6 @@ def apply_sync(
                     )
 
         item = RackItem(identifier, rack_id, wine_id, row, column)
-        _LOGGER.debug(
-            "PLOUD RackItem applied: id=%s raw=%r previous=%r applied=%r",
-            identifier, raw, previous, item,
-        )
         cellar.rack_items[item.id] = item
 
     seen_order_ids: set[str] = set()
@@ -1232,10 +1226,6 @@ def apply_sync(
             incoming=incoming,
             outgoing=outgoing,
         )
-        _LOGGER.debug(
-            "PLOUD Order applied: id=%s raw=%r previous=%r applied=%r",
-            identifier, raw, previous, order,
-        )
         cellar.orders[identifier] = order
 
     for raw in _collection(objects, PLOUD_COLLECTION_DELETED):
@@ -1244,10 +1234,6 @@ def apply_sync(
             continue
 
         normalized_kind = _deleted_kind(raw)
-        _LOGGER.debug(
-            "PLOUD deletion received: id=%s kind=%r raw=%r",
-            object_id, normalized_kind, raw,
-        )
         if normalized_kind == "owner" or (
             not normalized_kind
             and any(
@@ -1318,10 +1304,11 @@ def apply_sync(
     cellar.refresh_bottles_in_cellar()
     _LOGGER.debug(
         "PLOUD payload applied: wines=%d, racks=%d, rack_items=%d, orders=%d, "
-        "removed_wines=%s, removed_racks=%s, deleted_owners=%s, unresolved_owners=%s",
+        "removed_wines=%d, removed_racks=%d, deleted_owners=%d, "
+        "unresolved_owners=%d",
         len(cellar.wines), len(cellar.racks), len(cellar.rack_items),
-        len(cellar.orders), sorted(removed_wine_ids), sorted(removed_rack_ids),
-        sorted(deleted_owner_ids), sorted(unresolved_owner_ids),
+        len(cellar.orders), len(removed_wine_ids), len(removed_rack_ids),
+        len(deleted_owner_ids), len(unresolved_owner_ids),
     )
     cellar.cursor = next_cursor
     cellar.initialized = True
