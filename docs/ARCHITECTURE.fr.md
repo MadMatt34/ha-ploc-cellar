@@ -35,6 +35,12 @@ Lors de l'initialisation, l'intégration effectue les opérations suivantes :
 
 Les endpoints concrets ainsi que les détails privés de requête et de signature restent des détails d'implémentation : les interfaces amont ne sont pas documentées et peuvent évoluer. Ne pas les présenter comme une API publique prise en charge. Les sources de référence sont `auth.py`, `ploud.py` et `const.py`.
 
+## Traitement des réponses HTTP et diagnostics
+
+Les réponses JSON externes sont lues progressivement au moyen du lecteur à taille bornée défini dans `http.py`. Les réponses de connexion PLOC et d'activation PLOUD sont limitées à 1 Mio ; les réponses de synchronisation PLOUD à 32 Mio ; les corps d'erreur d'authentification des documents PLOUD à 1 Mio. Le lecteur vérifie le `Content-Length` lorsqu'il est valide et applique également la limite pendant la lecture du flux : un en-tête absent ou inexact ne permet donc pas de contourner cette protection. Les réponses trop volumineuses ou mal formées suivent les chemins d'erreur d'authentification ou de transport prévus, sans être acceptées comme données partielles.
+
+Les journaux de diagnostic évitent de déverser les enregistrements PLOUD complets ou les valeurs individuelles de la cave. Les diagnostics de synchronisation et de stock conservent des compteurs agrégés et des informations d'état plutôt que les noms de vins, les identifiants d'enregistrements ou les calculs de stock par vin. Cela réduit l'exposition des données dans les journaux, sans garantir que chaque entrée de journal opérationnelle soit dépourvue de contexte sensible ; vérifier et anonymiser les journaux avant tout partage.
+
 ## Cycle de synchronisation
 
 Une actualisation du coordinateur peut être déclenchée par l'intervalle configuré, le bouton de synchronisation différentielle ou le bouton de synchronisation complète.
