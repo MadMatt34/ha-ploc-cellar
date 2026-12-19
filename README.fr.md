@@ -92,7 +92,7 @@ L'installation se fait 100 % via l'interface graphique de Home Assistant.
 
 Le jeton [PLOUD](https://www.ploc.co/sauvegarder-et-synchroniser) et l'identifiant d'appareil sont stockés pour chaque entrée ; les mots de passe et jetons de session [PLOC](https://www.ploc.co/) ne sont pas conservés.\
 Les images sont conservées dans le cache privé associé à chaque entrée et ne sont accessibles qu'aux utilisateurs Home Assistant authentifiés.\
-Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
+Les journaux de débogage n'affichent plus les enregistrements complets de la cave ni les détails de stock individuels par vin. Ils peuvent toutefois contenir d'autres informations opérationnelles : les vérifier et les anonymiser avant tout partage.
 
 ---
 
@@ -284,7 +284,7 @@ Une CI réussie ne remplace pas un test d'installation réel et ne valide pas la
 
 **[Ouvrir un suivi sur GitHub](https://github.com/MadMatt34/ha-ploc-cellar/issues/new)** :\
 💡 Pour proposer des fonctionnalités ou des évolutions, indiquez le maximum de précisions.\
-🐛 Pour signaler un problème, indiquer la version de Home Assistant et de l'intégration, les journaux pertinents et les étapes de reproduction. Ne jamais publier de mot de passe ni de jeton d'accès. Les journaux de débogage peuvent contenir des données brutes de cave : les anonymiser avant partage.
+🐛 Pour signaler un problème, indiquer la version de Home Assistant et de l'intégration, les journaux pertinents et les étapes de reproduction. Ne jamais publier de mot de passe ni de jeton d'accès. Les journaux de débogage évitent désormais d'afficher les enregistrements complets de la cave et les détails de stock individuels par vin ; ils peuvent toutefois contenir d'autres informations opérationnelles. Les vérifier et les anonymiser avant tout partage.
 
 ---
 
