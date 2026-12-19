@@ -49,7 +49,11 @@ def test_json_response_rejects_declared_oversized_body_before_reading() -> None:
     response = _Response(b'{"ok":true}', content_length="100")
 
     with pytest.raises(ResponseTooLargeError):
-        asyncio.run(async_read_json_response(response, max_bytes=11))
+        asyncio.run(async_read_json_response(
+            response.content,
+            max_bytes=11,
+            content_length=response.headers.get("Content-Length"),
+        ))
 
     assert response.content.bytes_yielded == 0
 
@@ -60,7 +64,11 @@ def test_json_response_rejects_streamed_body_without_content_length() -> None:
     response = _Response(body)
 
     with pytest.raises(ResponseTooLargeError):
-        asyncio.run(async_read_json_response(response, max_bytes=32))
+        asyncio.run(async_read_json_response(
+            response.content,
+            max_bytes=32,
+            content_length=response.headers.get("Content-Length"),
+        ))
 
     assert response.content.bytes_yielded == 33
 
@@ -78,4 +86,4 @@ def test_json_response_requires_positive_limit() -> None:
     response = _Response(b"{}")
 
     with pytest.raises(ValueError, match="positive"):
-        asyncio.run(async_read_json_response(response, max_bytes=0))
+        asyncio.run(async_read_json_response(response.content, max_bytes=0))
