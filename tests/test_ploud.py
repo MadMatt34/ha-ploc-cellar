@@ -8,6 +8,8 @@ from ploc_cellar.ploud import (
     PloudError,
     PloudIncompleteDelta,
     apply_sync,
+    _is_auth_failure,
+    _normalize_full_snapshot_collections,
 )
 
 
@@ -623,3 +625,59 @@ def test_invalid_wine_meal_association_bitmask_is_rejected(value: object) -> Non
             },
             2,
         )
+
+
+
+@pytest.mark.parametrize(
+    ("status", "error_code", "expected"),
+    [
+        (401, None, True),
+        (403, 10, True),
+        (403, "10", True),
+        (403, 20, True),
+        (403, "20", True),
+        (403, 1, False),
+        (403, None, False),
+        (401, 10, True),
+        (500, 10, False),
+    ],
+)
+def test_ploud_auth_failure_detection(
+    status: int, error_code: object, expected: bool
+) -> None:
+    """Current and legacy token rejection responses trigger reauthentication."""
+    assert _is_auth_failure(status, error_code) is expected
+
+
+def test_full_snapshot_omitted_collections_are_normalized_to_empty() -> None:
+    """PLOUD may omit empty cellar collections from an authoritative snapshot."""
+    collections: PLOUDCollections = {
+        "Wines": [{"id": "wine-1"}],
+    }
+
+    _normalize_full_snapshot_collections(collections)
+
+    assert collections == {
+        "Wines": [{"id": "wine-1"}],
+        "Racks": [],
+        "RackItems": [],
+        "Orders": [],
+        "Owners": [],
+    }
+
+
+def test_full_snapshot_normalization_preserves_present_collections() -> None:
+    """Explicit collections remain intact while only missing ones are added."""
+    collections: PLOUDCollections = {
+        "wines": [],
+        "Racks": [{"id": "rack-1"}],
+        "Orders": [],
+    }
+
+    _normalize_full_snapshot_collections(collections)
+
+    assert collections["wines"] == []
+    assert collections["Racks"] == [{"id": "rack-1"}]
+    assert collections["Orders"] == []
+    assert collections["RackItems"] == []
+    assert collections["Owners"] == []
