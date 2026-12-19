@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import Awaitable, Mapping
 from typing import Protocol
 
 
@@ -17,8 +17,8 @@ class InvalidJSONResponseError(ValueError):
 class _ResponseContent(Protocol):
     """The streaming response content interface used by aiohttp."""
 
-    def iter_chunked(self, n: int) -> AsyncIterator[bytes]:
-        """Yield response body chunks no larger than n bytes."""
+    def read(self, n: int) -> Awaitable[bytes]:
+        """Read at most n bytes from the response body."""
 
 
 class JSONResponse(Protocol):
@@ -48,17 +48,20 @@ async def async_read_json_response(
                 f"Response exceeds the {max_bytes}-byte limit"
             )
 
-    chunks: list[bytes] = []
-    total_size = 0
-    async for chunk in response.content.iter_chunked(64 * 1024):
-        total_size += len(chunk)
-        if total_size > max_bytes:
+    body = bytearray()
+    while True:
+        chunk = await response.content.read(
+            min(64 * 1024, max_bytes + 1 - len(body))
+        )
+        if not chunk:
+            break
+        body.extend(chunk)
+        if len(body) > max_bytes:
             raise ResponseTooLargeError(
                 f"Response exceeds the {max_bytes}-byte limit"
             )
-        chunks.append(chunk)
 
     try:
-        return json.loads(b"".join(chunks))
+        return json.loads(body)
     except (json.JSONDecodeError, UnicodeDecodeError) as err:
         raise InvalidJSONResponseError("Response is not valid JSON") from err
