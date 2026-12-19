@@ -142,7 +142,7 @@ A full response is a snapshot: the candidate model starts from an empty cellar. 
 
 A delta is applied to a copy of the last validated model. The active model and its cursor change only after validation and verified persistence.
 
-A full response must contain `Wines`, `Racks`, `RackItems`, `Orders` and `Owners`. RackItem references must resolve within the snapshot. A full snapshot that still contains an unknown Rack or Wine reference is rejected.
+A full response may omit any of the `Wines`, `Racks`, `RackItems`, `Orders` or `Owners` collections when that collection is empty; omitted collections are normalized to empty collections for full snapshots only. A present collection must still be valid. RackItem references must resolve within the snapshot. A full snapshot that still contains an unknown Rack or Wine reference is rejected.
 
 ### 5.2 Partial-field merging
 
