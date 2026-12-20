@@ -186,7 +186,7 @@ def test_verified_save_rejects_write_error() -> None:
     store.save_error = OSError("disk full")
     coordinator = _coordinator(Cellar(), store)
 
-    with pytest.raises(OSError, match="PLOUD synchronization failed"):
+    with pytest.raises(OSError, match="disk full"):
         asyncio.run(coordinator._async_save_verified({"cursor": 2}))
 
 
@@ -310,7 +310,9 @@ def test_full_snapshot_requires_every_authoritative_collection(
     objects: PLOUDCollections,
 ) -> None:
     """A full snapshot is rejected when any stock-bearing collection is absent."""
-    with pytest.raises(PloudError, match="PLOUD synchronization failed"):
+    with pytest.raises(
+        PloudError, match="missing one or more cellar collections"
+    ):
         _validate_full_sync(objects)
 
 
@@ -464,7 +466,7 @@ def test_image_cache_is_not_pruned_when_inventory_persistence_fails(
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
     monkeypatch.setattr(coordinator_module, "async_sync_images", fake_image_sync)
 
-    with pytest.raises(UpdateFailed, match="disk full"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert image_sync_called is False
@@ -588,7 +590,7 @@ def test_invalid_full_snapshot_does_not_replace_cached_model(
 
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
 
-    with pytest.raises(UpdateFailed, match="missing one or more"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert coordinator.cellar is original
