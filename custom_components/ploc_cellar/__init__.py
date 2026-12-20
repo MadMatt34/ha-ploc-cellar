@@ -435,7 +435,7 @@ async def async_setup_entry(
     # allowed to cross account boundaries.
     session = async_create_clientsession(
         hass,
-        auto_cleanup=False,
+        auto_cleanup=True,
         cookie_jar=DummyCookieJar(),
     )
     try:
