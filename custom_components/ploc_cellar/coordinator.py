@@ -383,15 +383,16 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
                     "remaining images will be retried on a later sync",
                     _IMAGE_SYNC_TIMEOUT_SECONDS
                 )
-            except (PloudError, OSError) as err:
+            except (PloudError, OSError):
                 # Image availability must never prevent inventory refreshes.
-                _LOGGER.warning("PLOUD wine image cache update failed: %s", err)
-            except Exception:
-                # Unexpected cache failures must not invalidate the already
-                # persisted inventory snapshot.
-                _LOGGER.exception(
-                    "Unexpected PLOUD wine image cache update error; "
-                    "inventory synchronization remains committed"
+                _LOGGER.warning("PLOUD wine image cache update failed")
+            except Exception as err:
+                # Avoid logging exception text or tracebacks that may include
+                # server-controlled identifiers or request details.
+                _LOGGER.error(
+                    "Unexpected PLOUD image cache failure (%s); "
+                    "inventory synchronization remains committed",
+                    type(err).__name__,
                 )
             if full_sync:
                 self._force_full_sync = False
@@ -417,21 +418,25 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
                 get_sync_completed_signal(self.entry_id),
             )
             return updated_cellar
-        except PloudAuthError as err:
+        except PloudAuthError:
             self.cellar.stale = True
-            _LOGGER.warning("PLOUD authentication failed: %s", err)
-            raise ConfigEntryAuthFailed from err
+            _LOGGER.warning("PLOUD authentication failed")
+            raise ConfigEntryAuthFailed from None
         except (PloudError, HomeAssistantError, OSError) as err:
             self.cellar.stale = True
-            _LOGGER.exception("PLOUD synchronization failed: %s", err)
-            raise UpdateFailed(str(err)) from err
-        except Exception:
-            # Keep unexpected parsing/model/storage failures visible in the
-            # integration log; DataUpdateCoordinator otherwise exposes only
-            # a generic failed-refresh status to manual service callers.
+            _LOGGER.error(
+                "PLOUD synchronization failed (%s)", type(err).__name__
+            )
+            raise UpdateFailed("PLOUD synchronization failed") from None
+        except Exception as err:
+            # Exception messages and tracebacks may contain server-controlled
+            # identifiers or request details; retain only the exception type.
             self.cellar.stale = True
-            _LOGGER.exception("Unexpected error during PLOUD synchronization")
-            raise
+            _LOGGER.error(
+                "Unexpected PLOUD synchronization failure (%s)",
+                type(err).__name__,
+            )
+            raise UpdateFailed("Unexpected PLOUD synchronization failure") from None
 
     async def async_force_full_sync(self) -> Cellar:
         """Request a complete PLOUD snapshot without clearing current data first."""
