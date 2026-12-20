@@ -49,7 +49,7 @@ async def _async_authenticate_isolated(
     """Authenticate with a short-lived session that cannot share cookies."""
     session = async_create_clientsession(
         hass,
-        auto_cleanup=False,
+        auto_cleanup=True,
         cookie_jar=DummyCookieJar(),
     )
     try:
