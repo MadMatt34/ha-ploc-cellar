@@ -394,12 +394,13 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
         def detach(self) -> None:
             self.detached = True
 
-    session = _Session()
+    sessions = [_Session(), _Session()]
+    session_iterator = iter(sessions)
 
     def create_session(hass: Any, **kwargs: Any) -> _Session:
         assert kwargs["auto_cleanup"] is False
         assert isinstance(kwargs["cookie_jar"], DummyCookieJar)
-        return session
+        return next(session_iterator)
 
     monkeypatch.setattr(integration, "PlocCellarCoordinator", _FakeCoordinator)
     monkeypatch.setattr(integration, "async_create_clientsession", create_session)
@@ -424,8 +425,19 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
     }
     assert created["first_refresh"] is True
     assert len(forwarded) == 2
-    assert entry.runtime_data.session is session
-    assert session.detached is False
+    assert entry.runtime_data.session is sessions[0]
+    assert sessions[0].detached is False
+
+    second_entry = SimpleNamespace(
+        data={CONF_TOKEN: "second-access-token", CONF_DEVICE: "second-device"},
+        options={CONF_SCAN_INTERVAL_HOURS: 6, CONF_LANGUAGE: "auto"},
+        entry_id="entry-2",
+    )
+    assert asyncio.run(async_setup_entry(hass, second_entry)) is True
+    assert second_entry.runtime_data.session is sessions[1]
+    assert second_entry.runtime_data.session is not entry.runtime_data.session
+    assert sessions[1].detached is False
+    assert len(forwarded) == 4
 
 
 def test_setup_entry_rejects_missing_credentials() -> None:
