@@ -83,10 +83,10 @@ class _FakeSession:
     """Track closure of one config entry's private HTTP session."""
 
     def __init__(self) -> None:
-        self.closed = False
+        self.detached = False
 
-    async def close(self) -> None:
-        self.closed = True
+    def detach(self) -> None:
+        self.detached = True
 
 
 def test_unload_entry_closes_private_session_only_after_platform_unload() -> None:
@@ -105,7 +105,7 @@ def test_unload_entry_closes_private_session_only_after_platform_unload() -> Non
     )
 
     assert unloaded is False
-    assert session.closed is False
+    assert session.detached is False
 
 
 def test_unload_entry_closes_private_session_after_successful_platform_unload() -> None:
