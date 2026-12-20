@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import logging
 from pathlib import Path
 from typing import Any, cast
 
@@ -270,6 +271,7 @@ def _cellar(document_id: str) -> Cellar:
 def test_download_errors_and_unsupported_images_do_not_break_inventory(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Failed or non-image downloads are logged and left uncached."""
     document_id = "4fe6124e-6d59-45b5-9dcd-67f3fcdcda0a"
@@ -278,20 +280,23 @@ def test_download_errors_and_unsupported_images_do_not_break_inventory(
         return b"not-an-image"
 
     monkeypatch.setattr(images_module, "async_get_document", unsupported)
-    asyncio.run(
-        async_sync_images(
-            cast(Any, _FakeHass()),
-            cast(Any, object()),
-            directory=tmp_path,
-            server="https://ploud.example/v1",
-            token="token",
-            device="device",
-            cellar=_cellar(document_id),
-            objects={"Documents": [{"id": document_id, "tp": 1, "ct": "image/jpeg"}]},
-            last_sync_time=1,
+    with caplog.at_level(logging.WARNING, logger=images_module.__name__):
+        asyncio.run(
+            async_sync_images(
+                cast(Any, _FakeHass()),
+                cast(Any, object()),
+                directory=tmp_path,
+                server="https://ploud.example/v1",
+                token="token",
+                device="device",
+                cellar=_cellar(document_id),
+                objects={"Documents": [{"id": document_id, "tp": 1, "ct": "image/jpeg"}]},
+                last_sync_time=1,
+            )
         )
-    )
     assert find_cached_image(tmp_path, document_id) is None
+    assert document_id not in caplog.text
+    assert "https://ploud.example" not in caplog.text
 
 
 def test_invalid_cached_image_is_redownloaded(
