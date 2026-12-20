@@ -32,6 +32,27 @@ def _new_flow() -> ConfigFlow:
     return flow
 
 
+class _FakeAuthSession:
+    """Track closure of the short-lived authentication session."""
+
+    def __init__(self) -> None:
+        self.closed = False
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+def _patch_auth_session(monkeypatch: pytest.MonkeyPatch) -> _FakeAuthSession:
+    """Provide an isolated-session factory for config-flow tests."""
+    session = _FakeAuthSession()
+    monkeypatch.setattr(
+        flow_module,
+        "async_create_clientsession",
+        lambda hass, **kwargs: session,
+    )
+    return session
+
+
 def _patch_form(monkeypatch: pytest.MonkeyPatch) -> None:
     """Replace the HA form renderer with a deterministic result."""
     monkeypatch.setattr(
@@ -86,7 +107,7 @@ def test_user_step_reports_authentication_failures(
         raise error
 
     monkeypatch.setattr(flow_module, "async_authenticate", fail_authentication)
-    monkeypatch.setattr(flow_module, "async_get_clientsession", lambda hass: object())
+    session = _patch_auth_session(monkeypatch)
 
     result = asyncio.run(
         _new_flow().async_step_user(
@@ -95,6 +116,7 @@ def test_user_step_reports_authentication_failures(
     )
 
     assert result["errors"] == {"base": expected}
+    assert session.closed is True
 
 
 def test_user_step_creates_entry_with_generated_device_uuid(
@@ -104,7 +126,7 @@ def test_user_step_creates_entry_with_generated_device_uuid(
     _patch_form(monkeypatch)
     expected_device = UUID("12345678-1234-5678-1234-567812345678")
     monkeypatch.setattr(flow_module, "uuid4", lambda: expected_device)
-    monkeypatch.setattr(flow_module, "async_get_clientsession", lambda hass: object())
+    session = _patch_auth_session(monkeypatch)
 
     async def authenticate(*args: Any) -> str:
         assert args[1] == "user@example.com"
@@ -129,6 +151,7 @@ def test_user_step_creates_entry_with_generated_device_uuid(
         )
     )
 
+    assert session.closed is True
     assert result == {
         "title": "Ploc Cellar",
         "data": {
@@ -218,6 +241,7 @@ def test_reauthentication_success_updates_only_the_access_token(
     )
 
     assert result["entry"] is entry
+    assert session.closed is True
     assert result["updates"] == {CONF_TOKEN: "renewed-ploud-token"}
 
 
