@@ -204,6 +204,13 @@ def test_deleted_object_id_supports_poud_key_variants_and_numeric_ids() -> None:
         ({"Type": "106"}, "owner"),
         ({"objectType": 111}, "rack"),
         ({"ObjectType": "112"}, "rackitem"),
+        ({"type": 113}, "order"),
+        ({"type": 101}, "country"),
+        ({"type": 102}, "region"),
+        ({"type": 103}, "appellation"),
+        ({"type": 104}, "bottleformat"),
+        ({"type": 108}, "classification"),
+        ({"type": 109}, "color"),
         ({"ty": "rack_item"}, "rackitem"),
         ({"type": "future-type"}, "futuretype"),
         ({"type": True}, ""),
@@ -675,6 +682,52 @@ def test_null_rack_name_is_an_explicit_clear() -> None:
     apply_sync(cellar, {"Racks": [{"id": "rack-1", "nm": None}]}, 2)
 
     assert cellar.racks["rack-1"].name == ""
+
+
+@pytest.mark.parametrize(
+    ("collection", "object_type", "wine_field", "display_field"),
+    [
+        ("appellations", 103, "ap", "appellation"),
+        ("bottleFormats", 104, "vf", "bottle_format"),
+        ("classifications", 108, "cl", "classification"),
+        ("colors", 109, "co", "color"),
+        ("countries", 101, "cn", "country"),
+        ("regions", 102, "rn", "region"),
+    ],
+)
+def test_deleted_reference_removes_index_and_clears_cached_wine_display(
+    collection: str,
+    object_type: int,
+    wine_field: str,
+    display_field: str,
+) -> None:
+    references: PLOUDCollections = {
+        collection: [{"id": "reference-1", "nm": "Valeur précédente"}],
+        "Wines": [
+            {
+                "id": "wine-1",
+                "nm": "Vin de test",
+                "bo": 1,
+                wine_field: "reference-1",
+            }
+        ],
+    }
+    cellar = Cellar()
+    apply_sync(cellar, references, 2)
+    assert getattr(cellar.wines["wine-1"], display_field) == "Valeur précédente"
+
+    apply_sync(
+        cellar,
+        {"DeletedObjects": [{"id": "reference-1", "type": object_type}]},
+        3,
+    )
+
+    assert "reference-1" not in cellar.references[collection]
+    assert getattr(cellar.wines["wine-1"], display_field) is None
+    if display_field == "color":
+        assert cellar.wines["wine-1"].color_rgb is None
+    if display_field == "bottle_format":
+        assert cellar.wines["wine-1"].bottle_volume_l is None
 
 
 def test_unknown_deleted_type_can_remove_a_uniquely_matching_rack() -> None:
