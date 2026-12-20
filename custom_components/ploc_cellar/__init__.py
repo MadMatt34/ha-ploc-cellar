@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any, cast
 
 import probatio
-from aiohttp import DummyCookieJar
 import voluptuous as vol
+from aiohttp import DummyCookieJar
 from homeassistant.components.websocket_api import async_register_command  # pyright: ignore[reportUnknownVariableType]
 from homeassistant.components.websocket_api.connection import ActiveConnection
 from homeassistant.components.websocket_api.const import ERR_NOT_FOUND
