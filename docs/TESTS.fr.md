@@ -21,7 +21,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | `test_auth.py` | Charge utile de connexion chiffrée, jeton de compte PLOC, activation PLOUD, diagnostics HTTP limités au statut, validation des réponses, réponses trop volumineuses et erreurs de transport |
 | `test_http.py` | Lecture JSON progressive à taille bornée, limites déclarées et réelles, JSON mal formé et configuration de limite invalide |
 | `test_config_flow_validation.py` | Validation de l'adresse e-mail avant authentification |
-| `test_config_flow.py` | Configuration initiale, ajout d'entrées, identité d'appareil par entrée, erreurs d'authentification, réauthentification et validation de l’intervalle de 1 à 24 heures |
+| `test_config_flow.py` | Configuration initiale, ajout d'entrées, identité d'appareil par entrée, sessions temporaires d'authentification sans cookie et nettoyage, erreurs d'authentification, réauthentification et intervalle de 1 à 24 heures |
 | `test_language.py` | Sélection automatique de la langue et priorité de la surcharge manuelle |
 | `test_ploud_transport.py` | Endpoints de synchronisation et de documents, signatures, délais d'attente, erreurs HTTP/réseau, JSON mal formé et validation des collections |
 | `test_ploud.py` | Parsing des enregistrements PLOUD, identifiants, champs facultatifs, résolution Owner, enregistrements mal formés, détection des rejets de jeton 401/403, collections omises dans les instantanés complets, réponses de synchronisation trop volumineuses et protection contre la journalisation du contenu des enregistrements de cave |
