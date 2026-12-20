@@ -15,7 +15,7 @@ L'intégration est un client Home Assistant en lecture seule de PLOC/PLOUD. PLOU
 - `services.yaml` et l'enregistrement du service exposent l'action de réponse `ploc_cellar.get_inventory`.
 - `types.py` centralise les structures typées partagées ; `const.py` contient les constantes de l'intégration.
 
-Les sources du frontend sont maintenues dans un dépôt privé distinct, mais les cartes compilées sont distribuées avec cette intégration. Elles communiquent avec le backend par l'intermédiaire de Home Assistant et n'appellent pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md), qui fait référence dans ce dépôt.
+Les sources du frontend sont maintenues dans un dépôt public distinct, tandis que les cartes compilées sont distribuées avec cette intégration. Elles communiquent avec le backend par l'intermédiaire de Home Assistant et n'appellent pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md), qui fait référence dans ce dépôt.
 
 ## Isolation des entrées de configuration
 
