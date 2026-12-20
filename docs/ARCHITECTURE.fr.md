@@ -43,6 +43,8 @@ Les réponses JSON externes sont lues progressivement au moyen du lecteur à tai
 
 Les journaux de diagnostic évitent de déverser les enregistrements PLOUD complets ou les valeurs individuelles de la cave. Les diagnostics de synchronisation et de stock conservent des compteurs agrégés et des informations d'état plutôt que les noms de vins, les identifiants d'enregistrements ou les calculs de stock par vin. Cela réduit l'exposition des données dans les journaux, sans garantir que chaque entrée de journal opérationnelle soit dépourvue de contexte sensible ; vérifier et anonymiser les journaux avant tout partage.
 
+Les diagnostics d'authentification ne contiennent que l'opération et le statut HTTP ; les URL de requête, corps de réponse, messages fournis par le serveur, identifiants, en-têtes et textes bruts des exceptions de transport sont exclus. Les échecs du coordinateur ne conservent qu'une catégorie contrôlée et le type d'exception, sans message ni trace de pile susceptible de contenir des identifiants d'enregistrements fournis par le serveur. Cette politique concerne les journaux de l'intégration ; Home Assistant, aiohttp ou d'autres composants de la plateforme peuvent toujours émettre leurs propres diagnostics de transport selon leur niveau de journalisation.
+
 ## Cycle de synchronisation
 
 Une actualisation du coordinateur peut être déclenchée par l'intervalle configuré, le bouton de synchronisation différentielle ou le bouton de synchronisation complète.
