@@ -476,13 +476,6 @@ async def async_unload_entry(
     return unloaded
 
 
-async def async_unload_entry(
-    hass: HomeAssistant,
-    entry: PlocCellarConfigEntry,
-) -> bool:
-    """Unload platforms; the config-entry-bound coordinator shuts down automatically."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-
 
 
 async def async_remove_entry(
