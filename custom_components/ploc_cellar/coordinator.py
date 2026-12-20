@@ -192,10 +192,10 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
                 self.cellar = Cellar(stale=True)
                 self._force_full_sync = True
                 _LOGGER.error(
-                    "Stored Ploc Cellar data is incomplete or invalid; "
-                    "the cached inventory is withheld and a full PLOUD sync "
-                    "will be required before replacing the stored snapshot: %s",
-                    err,
+                    "Stored Ploc Cellar data is incomplete or invalid "
+                    "(%s); the cached inventory is withheld and a full "
+                    "PLOUD sync will be required before replacing it",
+                    type(err).__name__,
                 )
                 return
 
@@ -206,14 +206,14 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
                     # Keep the migrated in-memory snapshot available. The
                     # next successful sync will persist it transactionally.
                     _LOGGER.warning(
-                        "Could not persist migrated Ploc Cellar storage: %s",
-                        err,
+                        "Could not persist migrated Ploc Cellar storage (%s)",
+                        type(err).__name__,
                     )
         except (HomeAssistantError, OSError, ValueError, TypeError) as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="invalid_storage",
-            ) from err
+            ) from None
 
     async def _async_update_data(self) -> Cellar:
         """Apply a PLOUD delta and persist it before publishing the new model."""
