@@ -30,7 +30,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | `test_models.py` | Calculs de stock, diagnostics, sérialisation et intégrité du modèle |
 | `test_models_storage_edges.py` | Champs de stockage invalides, intégrité des références croisées et cas limites de sérialisation |
 | `test_storage_migrations.py` | Migration des anciens schémas de stockage de la cave et normalisation des UUID présents dans les données de cave persistées |
-| `test_coordinator.py` | Métadonnées d'événements, notifications dispatcher, persistance avant notification, persistance vérifiée, synchronisations, récupération, rollback, journaux de diagnostic du stock limités aux données agrégées et cache images |
+| `test_coordinator.py` | Métadonnées d'événements, notifications dispatcher, persistance avant notification, persistance vérifiée, synchronisations, récupération, rollback, diagnostics agrégés du stock, journaux d'échec assainis et cache images |
 | `test_coordinator_lifecycle.py` | Initialisation, actualisation, annulation, déchargement et nettoyage du cycle de vie |
 | `test_services.py` | Filtres d'inventaire, diagnostics de stock et valeurs de réponse |
 | `test_service_contract.py` | Contrat JSON exact et compatibilité frontend |
