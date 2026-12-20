@@ -23,7 +23,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, status-only HTTP diagnostics, response validation, oversized response handling and transport failures |
 | `test_http.py` | Bounded streaming JSON reads, declared and actual size limits, malformed JSON and invalid limit configuration |
 | `test_config_flow_validation.py` | Email validation before authentication |
-| `test_config_flow.py` | Initial setup, acceptance of additional config entries, per-entry device identity, authentication errors, reauthentication and 1–24-hour interval validation |
+| `test_config_flow.py` | Initial setup, acceptance of additional config entries, per-entry device identity, cookie-free temporary authentication sessions, cleanup, authentication errors, reauthentication and 1–24-hour interval validation |
 | `test_language.py` | Automatic language selection and manual override precedence |
 | `test_ploud_transport.py` | Sync/document endpoints, request signatures, timeouts, HTTP/network errors, malformed JSON and collection validation |
 | `test_ploud.py` | PLOUD record parsing, identifiers, optional fields, Owner resolution, malformed records, 401/403 token-rejection detection, omitted collections in full snapshots, oversized sync responses and protection against logging cellar record contents |
