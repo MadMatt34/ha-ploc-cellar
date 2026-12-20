@@ -526,6 +526,7 @@ def test_order_parser_rejects_invalid_movement_counts(
         ("100", "wine-1"),
         ("111", "rack-1"),
         ("112", "slot-1"),
+        ("113", "order-1"),
     ],
 )
 def test_numeric_deleted_object_types_remove_the_matching_entity(
@@ -535,6 +536,7 @@ def test_numeric_deleted_object_types_remove_the_matching_entity(
         wines={"wine-1": _wine()},
         racks={"rack-1": Rack("rack-1", "Cave")},
         rack_items={"slot-1": RackItem("slot-1", "rack-1", "wine-1", 1, 1)},
+        orders={"order-1": Order("order-1", "wine-1", 1, 0)},
     )
 
     apply_sync(
@@ -549,8 +551,10 @@ def test_numeric_deleted_object_types_remove_the_matching_entity(
     elif kind == "111":
         assert "rack-1" not in cellar.racks
         assert "slot-1" not in cellar.rack_items
-    else:
+    elif kind == "112":
         assert "slot-1" not in cellar.rack_items
+    else:
+        assert "order-1" not in cellar.orders
 
 
 def test_untyped_deleted_id_removes_only_an_unambiguous_match() -> None:
