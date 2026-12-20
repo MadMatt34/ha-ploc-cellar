@@ -80,7 +80,7 @@ class PloudAuthError(PloudError):
 def _is_auth_failure(status: int, error_code: object) -> bool:
     """Recognize PLOUD token rejection across the current and legacy responses."""
     return status == 401 or (
-        status == 403 and str(error_code) in {"10", "20"}
+        status == 403 and str(error_code) == "10"
     )
 
 
@@ -737,6 +737,13 @@ def _deleted_kind(raw: JsonObject) -> str:
         "106": "owner",
         "111": "rack",
         "112": "rackitem",
+        "113": "order",
+        "101": "country",
+        "102": "region",
+        "103": "appellation",
+        "104": "bottleformat",
+        "108": "classification",
+        "109": "color",
     }
     for key in ("type", "Type", "objectType", "ObjectType", "ty"):
         value = raw.get(key)
@@ -1231,6 +1238,46 @@ def apply_sync(
             continue
 
         normalized_kind = _deleted_kind(raw)
+        reference_targets = {
+            "appellation": ("appellations", ("ap", "appellation_id")),
+            "bottleformat": ("bottleFormats", ("vf", "bottle_format_id")),
+            "classification": ("classifications", ("cl", "classification_id")),
+            "color": ("colors", ("co", "color_id")),
+            "country": ("countries", ("cn", "country_id")),
+            "region": ("regions", ("rn", "region_id")),
+        }
+        if normalized_kind in reference_targets:
+            collection, reference_fields = reference_targets[normalized_kind]
+            cellar.references.get(collection, {}).pop(object_id, None)
+            for wine_id, wine in tuple(cellar.wines.items()):
+                stored_reference = next(
+                    (
+                        wine.ploud_reference_fields[field]
+                        for field in reference_fields
+                        if field in wine.ploud_reference_fields
+                    ),
+                    None,
+                )
+                if _reference_id(stored_reference) != object_id:
+                    continue
+                if normalized_kind == "appellation":
+                    cellar.wines[wine_id] = replace(wine, appellation=None)
+                elif normalized_kind == "bottleformat":
+                    cellar.wines[wine_id] = replace(
+                        wine, bottle_format=None, bottle_volume_l=None
+                    )
+                elif normalized_kind == "classification":
+                    cellar.wines[wine_id] = replace(wine, classification=None)
+                elif normalized_kind == "color":
+                    cellar.wines[wine_id] = replace(
+                        wine, color=None, color_rgb=None
+                    )
+                elif normalized_kind == "country":
+                    cellar.wines[wine_id] = replace(wine, country=None)
+                else:
+                    cellar.wines[wine_id] = replace(wine, region=None)
+            continue
+
         if normalized_kind == "owner" or (
             not normalized_kind
             and any(
