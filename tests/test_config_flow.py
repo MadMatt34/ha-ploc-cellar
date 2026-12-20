@@ -7,6 +7,7 @@ from typing import Any
 from uuid import UUID
 
 import pytest
+from aiohttp import DummyCookieJar
 import voluptuous as vol
 from ploc_cellar import config_flow as flow_module
 from ploc_cellar.auth import PlocAuthError, PlocConnectionError
@@ -45,11 +46,12 @@ class _FakeAuthSession:
 def _patch_auth_session(monkeypatch: pytest.MonkeyPatch) -> _FakeAuthSession:
     """Provide an isolated-session factory for config-flow tests."""
     session = _FakeAuthSession()
-    monkeypatch.setattr(
-        flow_module,
-        "async_create_clientsession",
-        lambda hass, **kwargs: session,
-    )
+    def create_session(hass: Any, **kwargs: Any) -> _FakeAuthSession:
+        assert kwargs["auto_cleanup"] is False
+        assert isinstance(kwargs["cookie_jar"], DummyCookieJar)
+        return session
+
+    monkeypatch.setattr(flow_module, "async_create_clientsession", create_session)
     return session
 
 
