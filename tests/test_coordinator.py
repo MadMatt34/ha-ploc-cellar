@@ -143,6 +143,30 @@ def test_stock_debug_logging_does_not_expose_individual_wines(
     assert "Private cellar wine" not in caplog.text
     assert "private-wine-id" not in caplog.text
 
+def test_sync_failure_logs_only_exception_category(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Server-controlled error details never reach coordinator logs or HA errors."""
+    secret_detail = "private-wine-id account-token https://private.example/request"
+    coordinator = _coordinator(Cellar(), _FakeStore())
+
+    async def fail_sync(*args: Any, **kwargs: Any) -> Any:
+        raise PloudError(secret_detail)
+
+    monkeypatch.setattr(coordinator_module, "async_sync", fail_sync)
+
+    with caplog.at_level(logging.ERROR, logger=coordinator_module.__name__):
+        with pytest.raises(UpdateFailed, match="PLOUD synchronization failed") as err:
+            asyncio.run(coordinator._async_update_data())
+
+    assert secret_detail not in caplog.text
+    assert "private-wine-id" not in caplog.text
+    assert "account-token" not in caplog.text
+    assert "private.example" not in caplog.text
+    assert str(err.value) == "PLOUD synchronization failed"
+
+
 def test_verified_save_rejects_mismatched_read_back() -> None:
     """A write is not committed when Store read-back differs from its payload."""
     store = _FakeStore()
