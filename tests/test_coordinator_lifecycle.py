@@ -589,7 +589,7 @@ def test_incomplete_fallback_snapshot_is_rejected_without_committing_delta(
 
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
 
-    with pytest.raises(UpdateFailed, match="incomplete records"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert calls == [123, 1]
