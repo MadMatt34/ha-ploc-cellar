@@ -149,8 +149,8 @@ def test_sync_rejects_http_errors(status: int) -> None:
     ("status", "payload"),
     [
         (401, {}),
-        (403, {"error": 20}),
-        (403, {"error": "20"}),
+        (403, {"error": 10}),
+        (403, {"error": "10"}),
     ],
 )
 def test_sync_rejects_invalid_access_token(
@@ -163,11 +163,19 @@ def test_sync_rejects_invalid_access_token(
         _run_sync(session)
 
 
-def test_sync_does_not_treat_unrelated_http_403_as_auth_failure() -> None:
-    """A forbidden response without PLOUD auth code 20 remains a transport error."""
-    session = _FakeSession(
-        _FakeResponse(status=403, payload={"error": "forbidden"})
-    )
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"error": 20},
+        {"error": "20"},
+        {"error": "forbidden"},
+    ],
+)
+def test_sync_does_not_treat_signature_or_unrelated_403_as_auth_failure(
+    payload: dict[str, object],
+) -> None:
+    """Invalid signatures and unrelated forbidden responses are not reauth."""
+    session = _FakeSession(_FakeResponse(status=403, payload=payload))
 
     with pytest.raises(PloudError, match="HTTP 403"):
         _run_sync(session)

@@ -743,8 +743,8 @@ def test_invalid_wine_meal_association_bitmask_is_rejected(value: object) -> Non
         (401, None, True),
         (403, 10, True),
         (403, "10", True),
-        (403, 20, True),
-        (403, "20", True),
+        (403, 20, False),
+        (403, "20", False),
         (403, 1, False),
         (403, None, False),
         (401, 10, True),
@@ -754,7 +754,7 @@ def test_invalid_wine_meal_association_bitmask_is_rejected(value: object) -> Non
 def test_ploud_auth_failure_detection(
     status: int, error_code: object, expected: bool
 ) -> None:
-    """Current and legacy token rejection responses trigger reauthentication."""
+    """Only token rejection responses trigger reauthentication."""
     assert _is_auth_failure(status, error_code) is expected
 
 
