@@ -45,6 +45,8 @@ External JSON responses are read incrementally through the bounded reader in `ht
 
 Diagnostic logging avoids dumping complete PLOUD records or individual cellar values. Synchronization and stock diagnostics retain aggregate counts and status information instead of wine names, record identifiers or per-wine stock calculations. This reduces exposure in logs but is not a guarantee that every operational log entry is free of sensitive context; review and redact logs before sharing them.
 
+Authentication diagnostics contain only the operation and HTTP status; request URLs, response bodies, response-provided messages, credentials, headers and raw transport exception text are excluded. Coordinator failures retain only a controlled error category and exception type, without exception messages or tracebacks that could contain server-controlled record identifiers. This is an integration logging policy; Home Assistant, aiohttp or other platform components may still emit their own transport diagnostics at their configured log levels.
+
 ## Synchronization lifecycle
 
 A coordinator refresh can be initiated by the configured interval, the differential-sync button, or the full-sync button.
