@@ -129,7 +129,7 @@ def test_authenticate_signs_in_and_activates_ploud() -> None:
 @pytest.mark.parametrize("status", [401, 403, 400])
 def test_authentication_rejects_authentication_http_errors(status: int) -> None:
     """Credential and client errors are reported as authentication failures."""
-    session = _Session([_Response(status, {"message": "rejected"})])
+    session = _Session([_Response(status, {"message": "private server detail"})])
 
     with pytest.raises(auth.PlocAuthError, match=f"HTTP {status}") as err:
         asyncio.run(
@@ -137,7 +137,7 @@ def test_authentication_rejects_authentication_http_errors(status: int) -> None:
                 session, "https://example.test", "signin", {}, "sign-in"
             )
         )
-    assert "rejected" not in str(err.value)
+    assert "private server detail" not in str(err.value)
 
 
 @pytest.mark.parametrize("status", [408, 425, 429, 500, 503])
