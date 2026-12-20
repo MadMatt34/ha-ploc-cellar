@@ -218,7 +218,7 @@ def test_reauthentication_success_updates_only_the_access_token(
     flow = _new_flow()
     entry = SimpleNamespace(unique_id="existing-device", options={"language": "en"})
     monkeypatch.setattr(ConfigFlow, "_get_reauth_entry", lambda self: entry)
-    monkeypatch.setattr(flow_module, "async_get_clientsession", lambda hass: object())
+    session = _patch_auth_session(monkeypatch)
 
     async def authenticate(*args: Any) -> str:
         assert args[3] == "en"
