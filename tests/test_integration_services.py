@@ -451,10 +451,16 @@ def test_unload_entry_delegates_platform_unload() -> None:
     hass = SimpleNamespace(
         config_entries=SimpleNamespace(async_unload_platforms=unload)
     )
-    entry = SimpleNamespace(entry_id="entry-1")
+    session = SimpleNamespace(detached=False)
+    session.detach = lambda: setattr(session, "detached", True)
+    entry = SimpleNamespace(
+        entry_id="entry-1",
+        runtime_data=SimpleNamespace(session=session),
+    )
 
     assert asyncio.run(async_unload_entry(hass, entry)) is True
     assert len(calls) == 2
+    assert session.detached is True
 
 
 def test_inventory_service_exposes_complete_rack_positions() -> None:
