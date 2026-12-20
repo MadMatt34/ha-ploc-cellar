@@ -460,7 +460,7 @@ async def async_setup_entry(
 
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except BaseException:
-        await session.close()
+        session.detach()
         raise
     return True
 
@@ -472,7 +472,7 @@ async def async_unload_entry(
     """Unload platforms and close this entry's private HTTP session."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
-        await entry.runtime_data.session.close()
+        entry.runtime_data.session.detach()
     return unloaded
 
 
