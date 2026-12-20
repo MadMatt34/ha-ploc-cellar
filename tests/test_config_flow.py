@@ -153,7 +153,7 @@ def test_user_step_creates_entry_with_generated_device_uuid(
         )
     )
 
-    assert session.closed is True
+    assert session.detached is True
     assert result == {
         "title": "Ploc Cellar",
         "data": {
