@@ -32,7 +32,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_models.py` | Stock calculations, diagnostics, serialization and model integrity |
 | `test_models_storage_edges.py` | Invalid storage fields, cross-reference integrity and serialization edge cases |
 | `test_storage_migrations.py` | Migration of legacy cellar-storage schemas and normalization of UUIDs within stored cellar data |
-| `test_coordinator.py` | Successful-sync event metadata and dispatcher notifications, persistence-before-notification ordering, verified persistence, incremental/full sync, recovery, rollback, aggregate-only stock diagnostic logging and image-cache behavior |
+| `test_coordinator.py` | Successful-sync event metadata and dispatcher notifications, persistence-before-notification ordering, verified persistence, incremental/full sync, recovery, rollback, aggregate-only stock diagnostics, sanitized failure logging and image-cache behavior |
 | `test_coordinator_lifecycle.py` | Coordinator setup, refresh, cancellation, unload and lifecycle cleanup |
 | `test_services.py` | Inventory filtering, stock diagnostics and response values |
 | `test_service_contract.py` | Exact JSON response contract and frontend-facing compatibility |
