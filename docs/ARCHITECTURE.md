@@ -17,13 +17,15 @@ The integration is a read-only Home Assistant client for PLOC/PLOUD. PLOUD remai
 - `services.yaml` and the service registration expose the response action `ploc_cellar.get_inventory`.
 - `types.py` centralizes shared typed structures; `const.py` owns integration constants.
 
-Frontend sources are maintained in a separate private repository, but the compiled cards are distributed with this integration. They communicate with the backend through Home Assistant and do not call PLOC or PLOUD directly. The public service and notification contract is documented in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md), the authoritative reference in this repository.
+Frontend sources are maintained in a separate public repository, while the compiled cards are distributed with this integration. They communicate with the backend through Home Assistant and do not call PLOC or PLOUD directly. The public service and notification contract is documented in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md), the authoritative reference in this repository.
 
 ## Configuration-entry isolation
 
 Each config entry owns its account activation data, coordinator, persistent inventory, synchronization cursor and private image cache. Multiple entries are supported; state must never leak between accounts.
 
 The PLOUD access token and generated device UUID are retained in the Home Assistant config entry. The PLOC password and short-lived PLOC session token are not persisted. Reauthentication renews the PLOUD activation token while retaining the PLOUD device UUID stored in the config entry. PLOUD token rejection is recognized for HTTP 401 responses and HTTP 403 responses carrying error code `10` or `20`, allowing the config-entry reauthentication flow to handle both current and legacy rejection responses.
+
+Each loaded config entry creates and owns a separate Home Assistant-managed HTTP session with a `DummyCookieJar`; sessions do not share cookies, and the PLOUD protocol continues to authenticate each request explicitly. Home Assistant automatically detaches managed sessions on shutdown and config-entry unload; the integration also explicitly detaches its persistent session after a successful platform unload or setup failure. Initial authentication and reauthentication use separate short-lived cookie-free sessions that are detached immediately after the operation. The shared Home Assistant connector still provides the platform's standard TLS and connection management; only the session and cookie state are isolated.
 
 ## Authentication boundary
 
@@ -42,6 +44,8 @@ The concrete endpoints and private request/signature details are intentionally t
 External JSON responses are read incrementally through the bounded reader in `http.py`. Authentication and PLOUD activation responses are limited to 1 MiB; PLOUD synchronization responses are limited to 32 MiB; PLOUD document-authentication error bodies are limited to 1 MiB. The reader checks a valid `Content-Length` when available and also enforces the limit while streaming, so a missing or inaccurate header cannot bypass the bound. Oversized or malformed responses follow the existing authentication/transport error paths rather than being accepted as partial data.
 
 Diagnostic logging avoids dumping complete PLOUD records or individual cellar values. Synchronization and stock diagnostics retain aggregate counts and status information instead of wine names, record identifiers or per-wine stock calculations. This reduces exposure in logs but is not a guarantee that every operational log entry is free of sensitive context; review and redact logs before sharing them.
+
+Authentication diagnostics contain only the operation and HTTP status; request URLs, response bodies, response-provided messages, credentials, headers and raw transport exception text are excluded. Coordinator failures retain only a controlled error category and exception type, without exception messages or tracebacks that could contain server-controlled record identifiers. This is an integration logging policy; Home Assistant, aiohttp or other platform components may still emit their own transport diagnostics at their configured log levels.
 
 ## Synchronization lifecycle
 

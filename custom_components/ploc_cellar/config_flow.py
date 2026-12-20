@@ -6,11 +6,12 @@ from typing import Any, cast
 from uuid import uuid4
 
 import voluptuous as vol
+from aiohttp import DummyCookieJar
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntry, OptionsFlowWithReload
 from homeassistant.core import callback
 from homeassistant.helpers import selector
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
@@ -39,6 +40,24 @@ from .types import (
 _LOGGER = logging.getLogger(__name__)
 
 
+async def _async_authenticate_isolated(
+    hass: Any,
+    username: str,
+    password: str,
+    language: str,
+) -> str:
+    """Authenticate with a short-lived session that cannot share cookies."""
+    session = async_create_clientsession(
+        hass,
+        auto_cleanup=True,
+        cookie_jar=DummyCookieJar(),
+    )
+    try:
+        return await async_authenticate(session, username, password, language)
+    finally:
+        session.detach()
+
+
 def _is_valid_email(value: str) -> bool:
     """Validate an email address with Voluptuous."""
     try:
@@ -65,17 +84,17 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["username"] = "invalid_email"
             if "username" not in errors:
                 try:
-                    token = await async_authenticate(
-                        async_get_clientsession(self.hass),
+                    token = await _async_authenticate_isolated(
+                        self.hass,
                         credentials["username"],
                         credentials["password"],
                         get_default_ploud_language(self.hass),
                     )
-                except PlocAuthError as err:
-                    _LOGGER.warning("PLOC/PLOUD authentication failed: %s", err)
+                except PlocAuthError:
+                    _LOGGER.warning("PLOC/PLOUD authentication failed")
                     errors["base"] = "invalid_auth"
-                except PlocConnectionError as err:
-                    _LOGGER.warning("PLOC/PLOUD service unavailable: %s", err)
+                except PlocConnectionError:
+                    _LOGGER.warning("PLOC/PLOUD authentication service unavailable")
                     errors["base"] = "cannot_connect"
                 else:
                     # Keep the full UUID in configuration. PLOUD requests use
@@ -132,19 +151,19 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["username"] = "invalid_email"
             else:
                 try:
-                    token = await async_authenticate(
-                        async_get_clientsession(self.hass),
+                    token = await _async_authenticate_isolated(
+                        self.hass,
                         credentials["username"],
                         credentials["password"],
                         get_ploud_language(
                             self.hass, entry.options.get(CONF_LANGUAGE)
                         ),
                     )
-                except PlocAuthError as err:
-                    _LOGGER.warning("PLOC/PLOUD reauthentication failed: %s", err)
+                except PlocAuthError:
+                    _LOGGER.warning("PLOC/PLOUD reauthentication failed")
                     errors["base"] = "invalid_auth"
-                except PlocConnectionError as err:
-                    _LOGGER.warning("PLOC/PLOUD service unavailable: %s", err)
+                except PlocConnectionError:
+                    _LOGGER.warning("PLOC/PLOUD authentication service unavailable")
                     errors["base"] = "cannot_connect"
                 else:
                     # HA 2026.12.0 exposes partially unknown Undefined

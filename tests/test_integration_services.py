@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from aiohttp import DummyCookieJar
 from homeassistant.components.lovelace import LOVELACE_DATA
 from homeassistant.components.lovelace.const import MODE_YAML
 from homeassistant.config_entries import ConfigEntryState
@@ -368,6 +369,7 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
             scan_interval: timedelta,
         ) -> None:
             self.cellar = Cellar()
+            self.session = session
             created["arguments"] = {
                 "server": server,
                 "token": token,
@@ -385,8 +387,23 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
     async def forward(entry: object, platforms: list[object]) -> None:
         forwarded.extend(platforms)
 
+    class _Session:
+        def __init__(self) -> None:
+            self.detached = False
+
+        def detach(self) -> None:
+            self.detached = True
+
+    sessions = [_Session(), _Session()]
+    session_iterator = iter(sessions)
+
+    def create_session(hass: Any, **kwargs: Any) -> _Session:
+        assert kwargs["auto_cleanup"] is True
+        assert isinstance(kwargs["cookie_jar"], DummyCookieJar)
+        return next(session_iterator)
+
     monkeypatch.setattr(integration, "PlocCellarCoordinator", _FakeCoordinator)
-    monkeypatch.setattr(integration, "async_get_clientsession", lambda hass: object())
+    monkeypatch.setattr(integration, "async_create_clientsession", create_session)
     hass = SimpleNamespace(
         config=SimpleNamespace(country="FR", language="fr"),
         config_entries=SimpleNamespace(async_forward_entry_setups=forward),
@@ -408,6 +425,19 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
     }
     assert created["first_refresh"] is True
     assert len(forwarded) == 2
+    assert entry.runtime_data.session is sessions[0]
+    assert sessions[0].detached is False
+
+    second_entry = SimpleNamespace(
+        data={CONF_TOKEN: "second-access-token", CONF_DEVICE: "second-device"},
+        options={CONF_SCAN_INTERVAL_HOURS: 6, CONF_LANGUAGE: "auto"},
+        entry_id="entry-2",
+    )
+    assert asyncio.run(async_setup_entry(hass, second_entry)) is True
+    assert second_entry.runtime_data.session is sessions[1]
+    assert second_entry.runtime_data.session is not entry.runtime_data.session
+    assert sessions[1].detached is False
+    assert len(forwarded) == 4
 
 
 def test_setup_entry_rejects_missing_credentials() -> None:
@@ -433,10 +463,16 @@ def test_unload_entry_delegates_platform_unload() -> None:
     hass = SimpleNamespace(
         config_entries=SimpleNamespace(async_unload_platforms=unload)
     )
-    entry = SimpleNamespace(entry_id="entry-1")
+    session = SimpleNamespace(detached=False)
+    session.detach = lambda: setattr(session, "detached", True)
+    entry = SimpleNamespace(
+        entry_id="entry-1",
+        runtime_data=SimpleNamespace(session=session),
+    )
 
     assert asyncio.run(async_unload_entry(hass, entry)) is True
     assert len(calls) == 2
+    assert session.detached is True
 
 
 def test_inventory_service_exposes_complete_rack_positions() -> None:

@@ -8,6 +8,7 @@ from uuid import UUID
 
 import pytest
 import voluptuous as vol
+from aiohttp import DummyCookieJar
 from ploc_cellar import config_flow as flow_module
 from ploc_cellar.auth import PlocAuthError, PlocConnectionError
 from ploc_cellar.config_flow import ConfigFlow, PlocCellarOptionsFlow
@@ -30,6 +31,29 @@ def _new_flow() -> ConfigFlow:
         config=SimpleNamespace(country="FR", language="fr")
     )
     return flow
+
+
+class _FakeAuthSession:
+    """Track detachment of the short-lived authentication session."""
+
+    def __init__(self) -> None:
+        self.detached = False
+
+    def detach(self) -> None:
+        self.detached = True
+
+
+def _patch_auth_session(monkeypatch: pytest.MonkeyPatch) -> _FakeAuthSession:
+    """Provide an isolated-session factory for config-flow tests."""
+    session = _FakeAuthSession()
+
+    def create_session(hass: Any, **kwargs: Any) -> _FakeAuthSession:
+        assert kwargs["auto_cleanup"] is True
+        assert isinstance(kwargs["cookie_jar"], DummyCookieJar)
+        return session
+
+    monkeypatch.setattr(flow_module, "async_create_clientsession", create_session)
+    return session
 
 
 def _patch_form(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -86,7 +110,7 @@ def test_user_step_reports_authentication_failures(
         raise error
 
     monkeypatch.setattr(flow_module, "async_authenticate", fail_authentication)
-    monkeypatch.setattr(flow_module, "async_get_clientsession", lambda hass: object())
+    session = _patch_auth_session(monkeypatch)
 
     result = asyncio.run(
         _new_flow().async_step_user(
@@ -95,6 +119,7 @@ def test_user_step_reports_authentication_failures(
     )
 
     assert result["errors"] == {"base": expected}
+    assert session.detached is True
 
 
 def test_user_step_creates_entry_with_generated_device_uuid(
@@ -104,7 +129,7 @@ def test_user_step_creates_entry_with_generated_device_uuid(
     _patch_form(monkeypatch)
     expected_device = UUID("12345678-1234-5678-1234-567812345678")
     monkeypatch.setattr(flow_module, "uuid4", lambda: expected_device)
-    monkeypatch.setattr(flow_module, "async_get_clientsession", lambda hass: object())
+    session = _patch_auth_session(monkeypatch)
 
     async def authenticate(*args: Any) -> str:
         assert args[1] == "user@example.com"
@@ -129,6 +154,7 @@ def test_user_step_creates_entry_with_generated_device_uuid(
         )
     )
 
+    assert session.detached is True
     assert result == {
         "title": "Ploc Cellar",
         "data": {
@@ -195,7 +221,7 @@ def test_reauthentication_success_updates_only_the_access_token(
     flow = _new_flow()
     entry = SimpleNamespace(unique_id="existing-device", options={"language": "en"})
     monkeypatch.setattr(ConfigFlow, "_get_reauth_entry", lambda self: entry)
-    monkeypatch.setattr(flow_module, "async_get_clientsession", lambda hass: object())
+    session = _patch_auth_session(monkeypatch)
 
     async def authenticate(*args: Any) -> str:
         assert args[3] == "en"
@@ -218,6 +244,7 @@ def test_reauthentication_success_updates_only_the_access_token(
     )
 
     assert result["entry"] is entry
+    assert session.detached is True
     assert result["updates"] == {CONF_TOKEN: "renewed-ploud-token"}
 
 

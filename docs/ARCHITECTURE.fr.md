@@ -15,13 +15,15 @@ L'intégration est un client Home Assistant en lecture seule de PLOC/PLOUD. PLOU
 - `services.yaml` et l'enregistrement du service exposent l'action de réponse `ploc_cellar.get_inventory`.
 - `types.py` centralise les structures typées partagées ; `const.py` contient les constantes de l'intégration.
 
-Les sources du frontend sont maintenues dans un dépôt privé distinct, mais les cartes compilées sont distribuées avec cette intégration. Elles communiquent avec le backend par l'intermédiaire de Home Assistant et n'appellent pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md), qui fait référence dans ce dépôt.
+Les sources du frontend sont maintenues dans un dépôt public distinct, tandis que les cartes compilées sont distribuées avec cette intégration. Elles communiquent avec le backend par l'intermédiaire de Home Assistant et n'appellent pas directement PLOC ou PLOUD. Le contrat public du service et des notifications est décrit dans [BACKEND_CONTRACT.fr.md](BACKEND_CONTRACT.fr.md), qui fait référence dans ce dépôt.
 
 ## Isolation des entrées de configuration
 
 Chaque entrée possède ses données d'activation, son coordinateur, son inventaire persistant, son curseur de synchronisation et son cache privé d'images. Plusieurs entrées sont prises en charge ; aucun état ne doit fuiter d'un compte à l'autre.
 
 Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'UUID d'appareil PLOUD enregistré dans l'entrée de configuration. Le rejet du jeton PLOUD est reconnu pour les réponses HTTP 401 ainsi que pour les réponses HTTP 403 accompagnées du code d'erreur `10` ou `20`, afin que le mécanisme de réauthentification de l'entrée puisse traiter les réponses actuelles comme historiques.
+
+Chaque entrée chargée crée et possède une session HTTP Home Assistant distincte, dotée d'un `DummyCookieJar` : les sessions ne partagent donc aucun cookie, et le protocole PLOUD continue d'authentifier explicitement chaque requête. Home Assistant détache automatiquement les sessions gérées à l'arrêt et au déchargement d'une entrée ; l'intégration détache également explicitement sa session persistante après le déchargement réussi des plateformes ou en cas d'échec de l'initialisation. La connexion initiale et la réauthentification utilisent chacune une session temporaire sans cookie, détachée dès la fin de l'opération. Le connecteur Home Assistant reste partagé pour conserver la gestion standard du TLS et des connexions ; seules la session et les données de cookies sont isolées.
 
 ## Frontière d'authentification
 
@@ -40,6 +42,8 @@ Les endpoints concrets ainsi que les détails privés de requête et de signatur
 Les réponses JSON externes sont lues progressivement au moyen du lecteur à taille bornée défini dans `http.py`. Les réponses de connexion PLOC et d'activation PLOUD sont limitées à 1 Mio ; les réponses de synchronisation PLOUD à 32 Mio ; les corps d'erreur d'authentification des documents PLOUD à 1 Mio. Le lecteur vérifie le `Content-Length` lorsqu'il est valide et applique également la limite pendant la lecture du flux : un en-tête absent ou inexact ne permet donc pas de contourner cette protection. Les réponses trop volumineuses ou mal formées suivent les chemins d'erreur d'authentification ou de transport prévus, sans être acceptées comme données partielles.
 
 Les journaux de diagnostic évitent de déverser les enregistrements PLOUD complets ou les valeurs individuelles de la cave. Les diagnostics de synchronisation et de stock conservent des compteurs agrégés et des informations d'état plutôt que les noms de vins, les identifiants d'enregistrements ou les calculs de stock par vin. Cela réduit l'exposition des données dans les journaux, sans garantir que chaque entrée de journal opérationnelle soit dépourvue de contexte sensible ; vérifier et anonymiser les journaux avant tout partage.
+
+Les diagnostics d'authentification ne contiennent que l'opération et le statut HTTP ; les URL de requête, corps de réponse, messages fournis par le serveur, identifiants, en-têtes et textes bruts des exceptions de transport sont exclus. Les échecs du coordinateur ne conservent qu'une catégorie contrôlée et le type d'exception, sans message ni trace de pile susceptible de contenir des identifiants d'enregistrements fournis par le serveur. Cette politique concerne les journaux de l'intégration ; Home Assistant, aiohttp ou d'autres composants de la plateforme peuvent toujours émettre leurs propres diagnostics de transport selon leur niveau de journalisation.
 
 ## Cycle de synchronisation
 
