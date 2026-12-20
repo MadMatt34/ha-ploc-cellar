@@ -159,11 +159,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             self.hass, entry.options.get(CONF_LANGUAGE)
                         ),
                     )
-                except PlocAuthError as err:
+                except PlocAuthError:
                     _LOGGER.warning("PLOC/PLOUD reauthentication failed")
                     errors["base"] = "invalid_auth"
-                except PlocConnectionError as err:
-                    _LOGGER.warning("PLOC/PLOUD service unavailable: %s", err)
+                except PlocConnectionError:
+                    _LOGGER.warning("PLOC/PLOUD authentication service unavailable")
                     errors["base"] = "cannot_connect"
                 else:
                     # HA 2026.12.0 exposes partially unknown Undefined
