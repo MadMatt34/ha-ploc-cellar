@@ -114,10 +114,13 @@ def test_unload_entry_closes_private_session_only_after_platform_unload() -> Non
 def test_unload_entry_closes_private_session_after_successful_platform_unload() -> None:
     """A successfully unloaded config entry releases its private HTTP session."""
     session = _FakeSession()
-    entry = type("Entry", (), {"runtime_data": type("Runtime", (), {"session": session})()})()
+    runtime = type("Runtime", (), {"session": session})()
+    entry = type("Entry", (), {"runtime_data": runtime})()
 
     class _ConfigEntries:
-        async def async_unload_platforms(self, config_entry: Any, platforms: Any) -> bool:
+        async def async_unload_platforms(
+            self, config_entry: Any, platforms: Any
+        ) -> bool:
             return True
 
     hass = type("Hass", (), {"config_entries": _ConfigEntries()})()
