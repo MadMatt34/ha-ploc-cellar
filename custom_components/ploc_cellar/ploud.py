@@ -840,8 +840,8 @@ async def async_get_document(
                     )
                 chunks.append(chunk)
             content = b"".join(chunks)
-    except (ClientError, TimeoutError) as err:
-        raise PloudError(f"PLOUD document request failed: {err}") from err
+    except (ClientError, TimeoutError):
+        raise PloudError("PLOUD document request failed") from None
 
     if not content:
         raise PloudError("PLOUD returned an empty document")
@@ -910,8 +910,8 @@ async def async_sync(
                 raise PloudError(f"PLOUD returned HTTP {response.status}")
             if payload_raw is None:
                 raise PloudError("PLOUD returned invalid JSON")
-    except (ClientError, TimeoutError) as err:
-        raise PloudError(f"PLOUD sync request failed: {err}") from err
+    except (ClientError, TimeoutError):
+        raise PloudError("PLOUD sync request failed") from None
 
     payload = _as_json_object(payload_raw)
     if payload is None:
