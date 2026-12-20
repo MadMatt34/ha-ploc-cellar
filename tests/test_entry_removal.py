@@ -80,7 +80,7 @@ def test_remove_entry_deletes_its_store_and_image_cache(
 
 
 class _FakeSession:
-    """Track closure of one config entry's private HTTP session."""
+    """Track detachment of one config entry's private HTTP session."""
 
     def __init__(self) -> None:
         self.detached = False
