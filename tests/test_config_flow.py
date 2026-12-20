@@ -34,7 +34,7 @@ def _new_flow() -> ConfigFlow:
 
 
 class _FakeAuthSession:
-    """Track closure of the short-lived authentication session."""
+    """Track detachment of the short-lived authentication session."""
 
     def __init__(self) -> None:
         self.detached = False
@@ -244,7 +244,7 @@ def test_reauthentication_success_updates_only_the_access_token(
     )
 
     assert result["entry"] is entry
-    assert session.closed is True
+    assert session.detached is True
     assert result["updates"] == {CONF_TOKEN: "renewed-ploud-token"}
 
 
