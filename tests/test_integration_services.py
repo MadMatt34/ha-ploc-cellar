@@ -398,7 +398,7 @@ def test_setup_entry_loads_coordinator_and_forwards_platforms(
     session_iterator = iter(sessions)
 
     def create_session(hass: Any, **kwargs: Any) -> _Session:
-        assert kwargs["auto_cleanup"] is False
+        assert kwargs["auto_cleanup"] is True
         assert isinstance(kwargs["cookie_jar"], DummyCookieJar)
         return next(session_iterator)
 
