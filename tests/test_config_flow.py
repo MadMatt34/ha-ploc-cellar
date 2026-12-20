@@ -48,7 +48,7 @@ def _patch_auth_session(monkeypatch: pytest.MonkeyPatch) -> _FakeAuthSession:
     session = _FakeAuthSession()
 
     def create_session(hass: Any, **kwargs: Any) -> _FakeAuthSession:
-        assert kwargs["auto_cleanup"] is False
+        assert kwargs["auto_cleanup"] is True
         assert isinstance(kwargs["cookie_jar"], DummyCookieJar)
         return session
 
