@@ -77,3 +77,51 @@ def test_remove_entry_deletes_its_store_and_image_cache(
     assert removed_image_caches == [
         Path("/config/.storage/ploc_cellar/entry-to-remove")
     ]
+
+
+class _FakeSession:
+    """Track closure of one config entry's private HTTP session."""
+
+    def __init__(self) -> None:
+        self.closed = False
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+def test_unload_entry_closes_private_session_only_after_platform_unload() -> None:
+    """A session remains available if HA refuses to unload the platforms."""
+    session = _FakeSession()
+    entry = type("Entry", (), {"runtime_data": type("Runtime", (), {"session": session})()})()
+
+    class _ConfigEntries:
+        async def async_unload_platforms(self, config_entry: Any, platforms: Any) -> bool:
+            return False
+
+    hass = type("Hass", (), {"config_entries": _ConfigEntries()})()
+
+    unloaded = asyncio.run(
+        ploc_cellar.async_unload_entry(cast(Any, hass), cast(Any, entry))
+    )
+
+    assert unloaded is False
+    assert session.closed is False
+
+
+def test_unload_entry_closes_private_session_after_successful_platform_unload() -> None:
+    """A successfully unloaded config entry releases its private HTTP session."""
+    session = _FakeSession()
+    entry = type("Entry", (), {"runtime_data": type("Runtime", (), {"session": session})()})()
+
+    class _ConfigEntries:
+        async def async_unload_platforms(self, config_entry: Any, platforms: Any) -> bool:
+            return True
+
+    hass = type("Hass", (), {"config_entries": _ConfigEntries()})()
+
+    unloaded = asyncio.run(
+        ploc_cellar.async_unload_entry(cast(Any, hass), cast(Any, entry))
+    )
+
+    assert unloaded is True
+    assert session.closed is True
