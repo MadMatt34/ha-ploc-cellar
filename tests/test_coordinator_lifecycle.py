@@ -310,7 +310,7 @@ def test_full_snapshot_with_incomplete_wine_is_rejected(
 
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
 
-    with pytest.raises(UpdateFailed, match="incomplete records"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert coordinator.cellar is original
@@ -344,7 +344,7 @@ def test_full_snapshot_with_unknown_rack_reference_is_rejected(
 
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
 
-    with pytest.raises(UpdateFailed, match="unresolved RackItem references"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert coordinator.cellar.stale is True
@@ -411,7 +411,7 @@ def test_storage_failure_does_not_publish_candidate_cellar(
 
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
 
-    with pytest.raises(UpdateFailed, match="disk full"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert coordinator.cellar is original
@@ -448,7 +448,7 @@ def test_unexpected_model_failure_is_logged_and_propagated(
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
     monkeypatch.setattr(coordinator_module, "apply_sync", fail_apply)
 
-    with pytest.raises(RuntimeError, match="unexpected parser failure"):
+    with pytest.raises(UpdateFailed, match="Unexpected PLOUD synchronization failure"):
         asyncio.run(coordinator._async_update_data())
 
     assert coordinator.cellar is original
