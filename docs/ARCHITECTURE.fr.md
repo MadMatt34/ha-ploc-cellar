@@ -23,6 +23,8 @@ Chaque entrée possède ses données d'activation, son coordinateur, son inventa
 
 Le jeton d'accès PLOUD et l'UUID d'appareil généré sont conservés dans l'entrée de configuration Home Assistant. Le mot de passe PLOC et le jeton de session PLOC de courte durée ne sont pas persistés. Une réauthentification renouvelle le jeton d'activation PLOUD tout en conservant l'UUID d'appareil PLOUD enregistré dans l'entrée de configuration. Le rejet du jeton PLOUD est reconnu pour les réponses HTTP 401 ainsi que pour les réponses HTTP 403 accompagnées du code d'erreur `10` ou `20`, afin que le mécanisme de réauthentification de l'entrée puisse traiter les réponses actuelles comme historiques.
 
+Chaque entrée chargée crée et possède une session HTTP Home Assistant distincte, dotée d'un `DummyCookieJar` : les sessions ne partagent donc aucun cookie, et le protocole PLOUD continue d'authentifier explicitement chaque requête. La session est détachée lors du déchargement de l'entrée ou si son initialisation échoue. La connexion initiale et la réauthentification utilisent chacune une session temporaire sans cookie, détachée dès la fin de l'opération. Le connecteur Home Assistant reste partagé pour conserver la gestion standard du TLS et des connexions ; seules la session et les données de cookies sont isolées.
+
 ## Frontière d'authentification
 
 Lors de l'initialisation, l'intégration effectue les opérations suivantes :
