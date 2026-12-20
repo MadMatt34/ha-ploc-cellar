@@ -419,8 +419,9 @@ def test_storage_failure_does_not_publish_candidate_cellar(
     assert coordinator.cellar.stale is True
 
 
-def test_unexpected_model_failure_is_logged_and_propagated(
+def test_unexpected_model_failure_is_sanitized_and_propagated(
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     original = Cellar(cursor=123, initialized=True)
     coordinator = _coordinator(original)
@@ -448,9 +449,16 @@ def test_unexpected_model_failure_is_logged_and_propagated(
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
     monkeypatch.setattr(coordinator_module, "apply_sync", fail_apply)
 
-    with pytest.raises(UpdateFailed, match="Unexpected PLOUD synchronization failure"):
-        asyncio.run(coordinator._async_update_data())
+    with caplog.at_level(
+        logging.ERROR, logger=coordinator_module.__name__
+    ):
+        with pytest.raises(
+            UpdateFailed, match="Unexpected PLOUD synchronization failure"
+        ):
+            asyncio.run(coordinator._async_update_data())
 
+    assert "unexpected parser failure" not in caplog.text
+    assert "RuntimeError" in caplog.text
     assert coordinator.cellar is original
     assert coordinator.cellar.stale is True
 
