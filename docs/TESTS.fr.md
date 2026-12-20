@@ -18,7 +18,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | `test_full_sync_regressions.py` | Récupération par instantané complet et régressions du cycle de synchronisation complète |
 | `test_interval_regressions.py` | Validation et normalisation de l'intervalle de synchronisation actuel, exprimé en heures entières |
 | `test_translations.py` | Présence et cohérence des traductions Home Assistant |
-| `test_auth.py` | Charge utile de connexion chiffrée, jeton de compte PLOC, activation PLOUD, validation des réponses, gestion des réponses trop volumineuses et erreurs de transport |
+| `test_auth.py` | Charge utile de connexion chiffrée, jeton de compte PLOC, activation PLOUD, diagnostics HTTP limités au statut, validation des réponses, réponses trop volumineuses et erreurs de transport |
 | `test_http.py` | Lecture JSON progressive à taille bornée, limites déclarées et réelles, JSON mal formé et configuration de limite invalide |
 | `test_config_flow_validation.py` | Validation de l'adresse e-mail avant authentification |
 | `test_config_flow.py` | Configuration initiale, ajout d'entrées, identité d'appareil par entrée, erreurs d'authentification, réauthentification et validation de l’intervalle de 1 à 24 heures |
