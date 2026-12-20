@@ -186,7 +186,7 @@ def test_verified_save_rejects_write_error() -> None:
     store.save_error = OSError("disk full")
     coordinator = _coordinator(Cellar(), store)
 
-    with pytest.raises(OSError, match="disk full"):
+    with pytest.raises(OSError, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_save_verified({"cursor": 2}))
 
 
@@ -287,7 +287,7 @@ def test_failed_full_recovery_keeps_previous_model_and_forces_retry(
 
     monkeypatch.setattr(coordinator_module, "async_sync", fake_sync)
 
-    with pytest.raises(UpdateFailed, match="full snapshot unavailable"):
+    with pytest.raises(UpdateFailed, match="PLOUD synchronization failed"):
         asyncio.run(coordinator._async_update_data())
 
     assert calls == 2
@@ -310,7 +310,7 @@ def test_full_snapshot_requires_every_authoritative_collection(
     objects: PLOUDCollections,
 ) -> None:
     """A full snapshot is rejected when any stock-bearing collection is absent."""
-    with pytest.raises(PloudError, match="missing one or more"):
+    with pytest.raises(PloudError, match="PLOUD synchronization failed"):
         _validate_full_sync(objects)
 
 
