@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import probatio
+from aiohttp import DummyCookieJar
 import voluptuous as vol
 from homeassistant.components.websocket_api import async_register_command  # pyright: ignore[reportUnknownVariableType]
 from homeassistant.components.websocket_api.connection import ActiveConnection
@@ -23,7 +24,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
@@ -429,27 +430,50 @@ async def async_setup_entry(
             translation_key="invalid_config_entry",
         )
 
-    coordinator = PlocCellarCoordinator(
+    # Each config entry owns a cookie-free HTTP session. The PLOUD protocol
+    # authenticates every request explicitly, so cookies are neither needed nor
+    # allowed to cross account boundaries.
+    session = async_create_clientsession(
         hass,
-        entry,
-        async_get_clientsession(hass),
-        PLOUD_DEFAULT_SERVER,
-        token,
-        device,
-        language,
-        scan_interval=timedelta(hours=interval_hours),
+        auto_cleanup=False,
+        cookie_jar=DummyCookieJar(),
     )
-    await coordinator.async_load()
-    if coordinator.cellar.initialized:
-        # Keep the last persisted inventory usable while PLOUD is unavailable.
-        coordinator.async_set_updated_data(coordinator.cellar)
-        await coordinator.async_refresh()
-    else:
-        await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
+    try:
+        coordinator = PlocCellarCoordinator(
+            hass,
+            entry,
+            session,
+            PLOUD_DEFAULT_SERVER,
+            token,
+            device,
+            language,
+            scan_interval=timedelta(hours=interval_hours),
+        )
+        await coordinator.async_load()
+        if coordinator.cellar.initialized:
+            # Keep the last persisted inventory usable while PLOUD is unavailable.
+            coordinator.async_set_updated_data(coordinator.cellar)
+            await coordinator.async_refresh()
+        else:
+            await coordinator.async_config_entry_first_refresh()
+        entry.runtime_data = coordinator
 
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    except BaseException:
+        await session.close()
+        raise
     return True
+
+
+async def async_unload_entry(
+    hass: HomeAssistant,
+    entry: PlocCellarConfigEntry,
+) -> bool:
+    """Unload platforms and close this entry's private HTTP session."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        await entry.runtime_data.session.close()
+    return unloaded
 
 
 async def async_unload_entry(
