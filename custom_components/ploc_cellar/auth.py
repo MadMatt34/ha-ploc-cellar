@@ -190,7 +190,7 @@ async def _post_json(
                 )
             if not 200 <= response.status < 300:
                 raise PlocAuthError(f"{operation} failed ({context})")
-    except (ClientError, TimeoutError) as err:
+    except (ClientError, TimeoutError):
         raise PlocConnectionError(f"{operation} endpoint is unavailable") from None
 
     result = _get_dict(data)
