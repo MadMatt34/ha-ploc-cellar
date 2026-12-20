@@ -90,7 +90,7 @@ class _FakeSession:
 
 
 def test_unload_entry_detaches_private_session_only_after_platform_unload() -> None:
-    """A session remains available if HA refuses to unload the platforms."""
+    """A session remains attached if HA refuses to unload the platforms."""
     session = _FakeSession()
     runtime = type("Runtime", (), {"session": session})()
     entry = type("Entry", (), {"runtime_data": runtime})()
