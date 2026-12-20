@@ -55,7 +55,7 @@ async def _async_authenticate_isolated(
     try:
         return await async_authenticate(session, username, password, language)
     finally:
-        await session.close()
+        session.detach()
 
 
 def _is_valid_email(value: str) -> bool:
