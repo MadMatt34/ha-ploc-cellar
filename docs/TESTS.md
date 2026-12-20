@@ -20,7 +20,7 @@ All PLOC/PLOUD HTTP calls in unit tests use deterministic response/session doubl
 | `test_full_sync_regressions.py` | Full-snapshot recovery and full synchronization lifecycle regressions |
 | `test_interval_regressions.py` | Validation and normalization of the current whole-hour synchronization interval |
 | `test_translations.py` | Presence and consistency of Home Assistant translations |
-| `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, response validation, oversized response handling and transport failures |
+| `test_auth.py` | Encrypted sign-in payload, PLOC account token, PLOUD activation, status-only HTTP diagnostics, response validation, oversized response handling and transport failures |
 | `test_http.py` | Bounded streaming JSON reads, declared and actual size limits, malformed JSON and invalid limit configuration |
 | `test_config_flow_validation.py` | Email validation before authentication |
 | `test_config_flow.py` | Initial setup, acceptance of additional config entries, per-entry device identity, authentication errors, reauthentication and 1–24-hour interval validation |
