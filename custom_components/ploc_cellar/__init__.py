@@ -469,7 +469,7 @@ async def async_unload_entry(
     hass: HomeAssistant,
     entry: PlocCellarConfigEntry,
 ) -> bool:
-    """Unload platforms and close this entry's private HTTP session."""
+    """Unload platforms and detach this entry's private HTTP session."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         entry.runtime_data.session.detach()
