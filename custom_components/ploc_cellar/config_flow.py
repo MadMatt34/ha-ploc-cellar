@@ -90,10 +90,10 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         credentials["password"],
                         get_default_ploud_language(self.hass),
                     )
-                except PlocAuthError as err:
+                except PlocAuthError:
                     _LOGGER.warning("PLOC/PLOUD authentication failed")
                     errors["base"] = "invalid_auth"
-                except PlocConnectionError as err:
+                except PlocConnectionError:
                     _LOGGER.warning("PLOC/PLOUD authentication service unavailable")
                     errors["base"] = "cannot_connect"
                 else:
