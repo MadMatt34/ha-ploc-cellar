@@ -290,7 +290,11 @@ def test_download_errors_and_unsupported_images_do_not_break_inventory(
                 token="token",
                 device="device",
                 cellar=_cellar(document_id),
-                objects={"Documents": [{"id": document_id, "tp": 1, "ct": "image/jpeg"}]},
+                objects={
+                    "Documents": [
+                        {"id": document_id, "tp": 1, "ct": "image/jpeg"}
+                    ]
+                },
                 last_sync_time=1,
             )
         )
