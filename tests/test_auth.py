@@ -83,14 +83,19 @@ def test_signin_payload_has_required_encrypted_fields() -> None:
     assert payload["password"] != "secret-password"
 
 
-def test_response_detail_extracts_safe_error_text() -> None:
-    """Useful API error details are extracted without dumping response values."""
-    assert auth._response_detail({"error": {"message": "invalid credentials"}}) == (
-        "; message=invalid credentials"
-    )
-    assert auth._response_detail({"token": "secret"}) == ""
-    assert auth._response_detail("not an object") == ""
+def test_http_context_contains_only_status() -> None:
+    """HTTP diagnostics never include URLs or server-provided response text."""
+    response = type(
+        "Response",
+        (),
+        {"status": 403, "reason": "private server detail"},
+    )()
 
+    context = auth._http_context(response)
+
+    assert context == "HTTP 403"
+    assert "private server detail" not in context
+    assert "https://" not in context
 
 def test_authenticate_signs_in_and_activates_ploud() -> None:
     """PLOC account token is exchanged for the separate PLOUD access token."""
