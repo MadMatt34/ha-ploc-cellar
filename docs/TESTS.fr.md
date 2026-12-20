@@ -34,7 +34,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | `test_coordinator_lifecycle.py` | Initialisation, actualisation, annulation, déchargement et nettoyage du cycle de vie |
 | `test_services.py` | Filtres d'inventaire, diagnostics de stock et valeurs de réponse |
 | `test_service_contract.py` | Contrat JSON exact et compatibilité frontend |
-| `test_integration_services.py` | Enregistrement du service et dispatch de la construction de l'inventaire via l'exécuteur, cycle de vie des entrées, validation des entrées chargées, abonnements WebSocket par entrée, notifications vides, commande compatible non-admin et nettoyage des désabonnements |
+| `test_integration_services.py` | Enregistrement du service et dispatch de la construction de l'inventaire via l'exécuteur, création et détachement des sessions HTTP sans cookie par entrée, cycle de vie des entrées, validation des entrées chargées, abonnements WebSocket par entrée, notifications vides, commande compatible non-admin et nettoyage des désabonnements |
 | `test_sensor.py` | Valeurs et disponibilité des capteurs, attributs d'horodatage obsolète et création des entités |
 | `test_button.py` | Comportement des boutons de synchronisation différentielle/complète et propagation des erreurs |
 | `test_images.py` | Métadonnées, téléchargement/cache, remplacement et suppression des images, y compris la recherche d'image en cache via l'exécuteur |
