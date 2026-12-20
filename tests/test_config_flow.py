@@ -37,10 +37,10 @@ class _FakeAuthSession:
     """Track closure of the short-lived authentication session."""
 
     def __init__(self) -> None:
-        self.closed = False
+        self.detached = False
 
-    async def close(self) -> None:
-        self.closed = True
+    def detach(self) -> None:
+        self.detached = True
 
 
 def _patch_auth_session(monkeypatch: pytest.MonkeyPatch) -> _FakeAuthSession:
@@ -118,7 +118,7 @@ def test_user_step_reports_authentication_failures(
     )
 
     assert result["errors"] == {"base": expected}
-    assert session.closed is True
+    assert session.detached is True
 
 
 def test_user_step_creates_entry_with_generated_device_uuid(
