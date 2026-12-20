@@ -13,7 +13,7 @@ Tous les appels HTTP PLOC/PLOUD des tests unitaires utilisent des doubles déter
 | Module | Couverture |
 |---|---|
 | `test_entity_identity.py` | Identifiants stables des appareils et entités par entrée de configuration |
-| `test_entry_removal.py` | Suppression des données persistantes et du cache d'images lors de la suppression d'une entrée |
+| `test_entry_removal.py` | Suppression des données persistantes et du cache d'images ; détachement de la session lors du déchargement d'une entrée |
 | `test_frontend.py` | Enregistrement du bundle Lovelace, chemin statique et comportement en mode YAML |
 | `test_full_sync_regressions.py` | Récupération par instantané complet et régressions du cycle de synchronisation complète |
 | `test_interval_regressions.py` | Validation et normalisation de l'intervalle de synchronisation actuel, exprimé en heures entières |
