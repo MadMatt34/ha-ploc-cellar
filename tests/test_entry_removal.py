@@ -112,7 +112,7 @@ def test_unload_entry_detaches_private_session_only_after_platform_unload() -> N
 
 
 def test_unload_entry_detaches_private_session_after_successful_platform_unload() -> None:
-    """A successfully unloaded config entry releases its private HTTP session."""
+    """A successfully unloaded config entry detaches its private HTTP session."""
     session = _FakeSession()
     runtime = type("Runtime", (), {"session": session})()
     entry = type("Entry", (), {"runtime_data": runtime})()
