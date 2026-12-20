@@ -17,7 +17,7 @@ The integration is a read-only Home Assistant client for PLOC/PLOUD. PLOUD remai
 - `services.yaml` and the service registration expose the response action `ploc_cellar.get_inventory`.
 - `types.py` centralizes shared typed structures; `const.py` owns integration constants.
 
-Frontend sources are maintained in a separate private repository, but the compiled cards are distributed with this integration. They communicate with the backend through Home Assistant and do not call PLOC or PLOUD directly. The public service and notification contract is documented in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md), the authoritative reference in this repository.
+Frontend sources are maintained in a separate public repository, while the compiled cards are distributed with this integration. They communicate with the backend through Home Assistant and do not call PLOC or PLOUD directly. The public service and notification contract is documented in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md), the authoritative reference in this repository.
 
 ## Configuration-entry isolation
 
