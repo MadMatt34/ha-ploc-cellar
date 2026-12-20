@@ -124,4 +124,4 @@ def test_unload_entry_closes_private_session_after_successful_platform_unload() 
     )
 
     assert unloaded is True
-    assert session.closed is True
+    assert session.detached is True
