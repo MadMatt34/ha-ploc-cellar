@@ -131,12 +131,13 @@ def test_authentication_rejects_authentication_http_errors(status: int) -> None:
     """Credential and client errors are reported as authentication failures."""
     session = _Session([_Response(status, {"message": "rejected"})])
 
-    with pytest.raises(auth.PlocAuthError, match=f"HTTP {status}"):
+    with pytest.raises(auth.PlocAuthError, match=f"HTTP {status}") as err:
         asyncio.run(
             auth._post_json(
                 session, "https://example.test", "signin", {}, "sign-in"
             )
         )
+    assert "rejected" not in str(err.value)
 
 
 @pytest.mark.parametrize("status", [408, 425, 429, 500, 503])
