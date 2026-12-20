@@ -209,7 +209,7 @@ class PlocCellarCoordinator(DataUpdateCoordinator[Cellar]):
                         "Could not persist migrated Ploc Cellar storage (%s)",
                         type(err).__name__,
                     )
-        except (HomeAssistantError, OSError, ValueError, TypeError) as err:
+        except (HomeAssistantError, OSError, ValueError, TypeError):
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="invalid_storage",
