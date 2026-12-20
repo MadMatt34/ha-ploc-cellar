@@ -323,12 +323,8 @@ async def async_sync_images(
                     extension,
                     content,
                 )
-            except (PloudError, OSError) as err:
-                _LOGGER.warning(
-                    "Could not update PLOUD wine image %s: %s",
-                    identifier,
-                    err,
-                )
+            except (PloudError, OSError):
+                _LOGGER.warning("Could not update a PLOUD wine image")
 
     await asyncio.gather(*(update_one(identifier) for identifier in sorted(referenced)))
     await hass.async_add_executor_job(
