@@ -346,49 +346,6 @@ def test_invalid_cached_image_is_redownloaded(
     assert list(tmp_path.iterdir()) == [cached]
 
 
-def test_invalid_cached_image_is_redownloaded(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """A referenced but corrupt cached image is never reused."""
-    document_id = "4fe6124e-6d59-45b5-9dcd-67f3fcdcda0a"
-    prefix = hashlib.sha256(document_id.encode()).hexdigest()
-    corrupt = tmp_path / f"{prefix}-version.jpg"
-    corrupt.write_bytes(b"not-an-image")
-    downloads = 0
-
-    async def download(*args: Any, **kwargs: Any) -> bytes:
-        nonlocal downloads
-        downloads += 1
-        return b"\xff\xd8\xffvalid-image"
-
-    monkeypatch.setattr(images_module, "async_get_document", download)
-
-    asyncio.run(
-        async_sync_images(
-            cast(Any, _FakeHass()),
-            cast(Any, object()),
-            directory=tmp_path,
-            server="https://ploud.example/v1",
-            token="token",
-            device="device",
-            cellar=_cellar(document_id),
-            objects={
-                "Documents": [
-                    {"id": document_id, "tp": 1, "ct": "image/jpeg"}
-                ]
-            },
-            last_sync_time=1,
-        )
-    )
-
-    cached = find_cached_image(tmp_path, document_id)
-    assert downloads == 1
-    assert cached is not None
-    assert cached.read_bytes() == b"\xff\xd8\xffvalid-image"
-    assert list(tmp_path.iterdir()) == [cached]
-
-
 def test_remove_image_cache_removes_the_entry_directory(tmp_path: Path) -> None:
     """The integration cleanup removes nested image files and the directory."""
     cache = tmp_path / "entry" / "images"
