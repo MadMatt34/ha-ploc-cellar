@@ -26,6 +26,8 @@ The cards call the Home Assistant `call_service` WebSocket command and request a
 
 The backend service also supports optional `search` and `color` filters. The cards currently request the inventory for the selected config entry and apply their presentation/filtering behavior in the frontend.
 
+The integration currently exposes inventory retrieval only; it does not yet write PLOUD objects. The protocol analysis and safeguards for a proposed wine-consumption action are documented in [CONSUME_WINE.md](CONSUME_WINE.md).
+
 ## Public successful synchronization event
 
 After the new inventory has been fully validated, persisted and published, the backend continues to fire the Home Assistant event `ploc_cellar_sync_completed`. The event is retained for compatibility with existing automations and is not fired for failed synchronizations.
