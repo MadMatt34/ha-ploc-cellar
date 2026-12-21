@@ -26,6 +26,8 @@ Les cartes utilisent la commande WebSocket Home Assistant `call_service` en dema
 
 Le service backend accepte également les filtres facultatifs `search` et `color`. Les cartes demandent actuellement l'inventaire de l'entrée sélectionnée et appliquent leur présentation et leurs filtres dans le frontend.
 
+L’intégration expose actuellement uniquement la consultation de l’inventaire ; elle n’écrit pas encore d’objets dans PLOUD. L’analyse du protocole et les garanties nécessaires à une future action de consommation sont documentées dans [CONSUME_WINE.fr.md](CONSUME_WINE.fr.md).
+
 ## Événement public de synchronisation réussie
 
 Après validation complète, persistance et publication du nouvel inventaire, le backend continue d'émettre l'événement Home Assistant `ploc_cellar_sync_completed`. Cet événement est conservé pour compatibilité avec les automatisations existantes. Il n'est pas émis en cas d'échec.
