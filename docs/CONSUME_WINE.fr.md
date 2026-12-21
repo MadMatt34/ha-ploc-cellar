@@ -24,10 +24,20 @@ Le code source public du serveur PLOUD définit un objet `Order` avec les champs
 | `ot` | Quantité consommée |
 | `dt` | Date du mouvement |
 | `cm` | Commentaires |
+| `ve` | Référence fournisseur |
+| `up` | Prix unitaire |
+| `cy` | Devise |
+| `oc` | Occasion |
+| `ap` | Référence application/choppe |
+| `sk` | SKU application |
+| `wn` | Numéro de vin application |
+| `pu` | URL du produit |
 
 Le serveur PLOUD accepte des collections d’objets dans la requête de synchronisation `POST /sync/exec`. Sa méthode `SyncObjects.AllObjects()` affecte aux objets la référence de cave côté serveur, la date de dernière modification et l’horodatage de synchronisation avant leur sauvegarde. Elle n’affecte pas l’identifiant d’appareil dans cette méthode : le `sid` envoyé par le client reste donc important.
 
-La requête de réponse du serveur exclut les enregistrements dont le `sid` est égal à l’identifiant `Device` de la requête. Le client ne doit donc pas s’attendre à recevoir en retour ses propres objets envoyés.
+La requête de réponse du serveur exclut les enregistrements dont le `sid` est égal à l’identifiant `Device` de la requête. Une synchronisation suivante avec le même `Device` ne peut donc pas renvoyer les objets envoyés par le client, même avec un snapshot complet (`LastSyncTime=1`).
+
+Une alternative prometteuse à l’application locale manuelle des objets envoyés consiste à effectuer une seconde synchronisation en lecture seule avec un identifiant `Device` de lecture différent et stable. Le serveur utilise le `Device` de la requête comme `CallerId` pour ce filtre ; les objets écrits avec le `sid` habituel de l’intégration ne seraient donc plus exclus. Cette stratégie n’est **pas encore validée** : `Device` est également transmis aux services externes d’authentification et de signature, et leur acceptation d’un identifiant secondaire doit être testée avant de s’appuyer sur cette relecture.
 
 ## Comportement Android confirmé
 
@@ -53,8 +63,9 @@ Un RackItem ne doit pas être choisi implicitement lorsque plusieurs emplacement
 Les points suivants bloquent la publication ; ce ne sont pas de simples améliorations facultatives :
 
 - **Sérialisation exacte :** valider le JSON complet de l’Order, notamment `dt`, `tc`, `tm`, `tp`, `sid`, le format de l’identifiant et la distinction entre champs omis et valeurs nulles. Ne pas déduire les champs natifs manquants de la seule existence d’une méthode auxiliaire dans l’APK.
-- **Version du protocole :** l’intégration envoie actuellement la version PLOUD `611` ; l’APK analysé utilisait la version `703`. La compatibilité d’une requête d’écriture avec la version actuelle de l’intégration doit être vérifiée avant toute activation.
-- **Filtrage de ses propres modifications :** puisque PLOUD exclut du résultat les objets portant le `sid` appelant, l’intégration doit enregistrer localement les objets envoyés après acceptation par le serveur. Une synchronisation différentielle ou complète ultérieure depuis le même appareil ne peut pas être supposée les renvoyer.
+- **Version client :** l’APK analysé envoie `Version=703`, tandis que l’intégration envoie actuellement `611`. Le modèle public `SyncRequest`/`RequestBase` du serveur ne déclare aucune propriété `Version`, et le contrôleur de synchronisation n’utilise pas ce champ pour négocier une version. Cette différence ne démontre donc pas, à elle seule, une évolution du protocole filaire. Il faut distinguer la version de l’application cliente du schéma réel de synchronisation et vérifier tout comportement non documenté de la passerelle avant de modifier cette valeur.
+- **Types de références :** l’énumération publique du serveur associe toujours `RackItem=112` et `Order=113`. Le modèle `Order` actuel expose aussi des champs au-delà du mouvement de stock minimal (`ve`, `up`, `cy`, `oc`, `ap`, `sk`, `wn`, `pu`) ; leur comportement en cas d’omission ou de valeur par défaut doit être établi à partir de l’Order réellement sérialisé par l’APK avant toute écriture.
+- **Filtrage/relecture de ses propres modifications :** ne pas supposer qu'une synchronisation avec le même `Device` renverra les objets envoyés. Tester d'abord si une synchronisation de lecture suivante avec un `Device` différent permet de les récupérer ; si le service d'authentification/de signature rejette cet identifiant, utiliser une stratégie locale de validation/réconciliation rigoureusement testée.
 - **Résultats réseau ambigus :** un délai d’attente peut survenir après la sauvegarde par PLOUD mais avant la réception de la réponse par Home Assistant. Réessayer aveuglément avec un nouvel identifiant Order pourrait créer une double consommation. L’implémentation nécessite un identifiant d’opération stable et une stratégie de reprise/réconciliation idempotente démontrée.
 - **État local atomique :** ne jamais publier ni persister une consommation partiellement appliquée. L’Order et l’éventuelle mise à jour du RackItem doivent être validés ensemble, en maintenant la cohérence du curseur du coordinateur et des agrégats de stock.
 - **Concurrence :** sérialiser une consommation par rapport aux synchronisations et aux autres consommations de la même entrée. Valider le vin et l’emplacement à partir du dernier instantané de cave validé.
@@ -65,11 +76,12 @@ Les points suivants bloquent la publication ; ce ne sont pas de simples amélior
 ## Étapes d’implémentation
 
 1. Compléter les tests de protocole portant sur la sérialisation des Orders et RackItems et leur acceptation par le serveur.
-2. Ajouter une méthode d’écriture dédiée sans modifier le comportement de synchronisation en lecture seule existant.
-3. Ajouter une opération au coordinateur qui sérialise l’action, traite l’accusé de réception du serveur, applique localement les objets exacts envoyés et persiste atomiquement la cave résultante.
-4. Exposer un service Home Assistant pour consommer une bouteille, avec sélection explicite de l’entrée, du vin et un identifiant RackItem facultatif.
-5. Ajouter des tests pour la réussite, les emplacements vides, les vins inconnus, les emplacements ambigus, l’historique Orders incomplet, les synchronisations concurrentes, les rejets serveur, les délais d’attente après sauvegarde et la prévention des doublons.
-6. Ne pas documenter le service comme disponible tant que la matrice CI complète et les tests de protocole ne sont pas verts.
+2. Valider la stratégie de relecture avec un `Device` secondaire, y compris l'authentification externe et la vérification de signature.
+3. Ajouter une méthode d’écriture dédiée sans modifier le comportement de synchronisation en lecture seule existant.
+4. Ajouter une opération au coordinateur qui sérialise l’action, traite l’accusé de réception du serveur, effectue la relecture validée et persiste atomiquement la cave résultante. N'utiliser une validation/réconciliation locale de secours que si la stratégie de relecture s'avère impossible.
+5. Exposer un service Home Assistant pour consommer une bouteille, avec sélection explicite de l’entrée, du vin et un identifiant RackItem facultatif. Si plusieurs RackItems physiques contiennent ce vin et qu'aucun n'est indiqué, rejeter la demande en présentant les emplacements correspondants afin que l'appelant choisisse ; ne jamais en sélectionner un automatiquement. Si le stock n'est associé à aucun RackItem physique, autoriser une consommation avec Order uniquement.
+6. Ajouter des tests pour la réussite, les emplacements vides, les vins inconnus, les emplacements ambigus, le stock non localisé, l’historique Orders incomplet, les synchronisations concurrentes, les rejets serveur, les délais d’attente après sauvegarde et la prévention des doublons.
+7. Ne pas documenter le service comme disponible tant que la matrice CI complète et les tests de protocole ne sont pas verts.
 
 ## Références sources
 
