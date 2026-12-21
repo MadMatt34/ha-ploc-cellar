@@ -24,10 +24,20 @@ The public PLOUD server source defines an `Order` with these relevant compact fi
 | `ot` | Consumed quantity |
 | `dt` | Movement date |
 | `cm` | Comments |
+| `ve` | Vendor reference |
+| `up` | Unit price |
+| `cy` | Currency |
+| `oc` | Occasion |
+| `ap` | Application/choppe reference |
+| `sk` | Application SKU |
+| `wn` | Application wine number |
+| `pu` | Product URL |
 
 The PLOUD server accepts object collections in the `POST /sync/exec` synchronization request. Its `SyncObjects.AllObjects()` assigns the server-side cellar reference, last-modification time and synchronization timestamp before saving the objects. It does not assign the device identifier in that method; the submitted `sid` therefore remains significant.
 
-The server's response query excludes records whose `sid` equals the request's `Device` identifier. A client must consequently not expect its own submitted objects to be echoed in the response.
+The server's response query excludes records whose `sid` equals the request's `Device` identifier. A normal follow-up sync using the same `Device` therefore cannot return the client's own submitted objects, even with a full snapshot (`LastSyncTime=1`).
+
+There is a promising alternative to manually applying the submitted objects locally: perform a read-only follow-up sync with a different, stable reader `Device` identifier. The server uses the request's `Device` as `CallerId` for this filter, so objects written with the integration's regular `sid` would no longer be excluded. This strategy is **not yet validated**: `Device` is also passed to the external authentication and signature services, and their acceptance of a secondary identifier must be tested before relying on this readback path.
 
 ## Confirmed Android behavior
 
@@ -53,8 +63,9 @@ A RackItem must not be selected implicitly when multiple physical positions cont
 The following are release blockers, not optional refinements:
 
 - **Exact serialization:** validate the complete Order JSON, including `dt`, `tc`, `tm`, `tp`, `sid`, identifier format and omitted-versus-null fields. Do not infer missing native fields from the existence of an APK helper.
-- **Protocol version:** the current integration sends PLOUD version `611`; the analyzed APK used version `703`. Compatibility of a write request at the integration's current version must be verified before enabling writes.
-- **Self-filtering:** because PLOUD excludes the caller's own `sid` from the response, the integration must commit the acknowledged submitted objects locally after the server accepts them. A normal subsequent delta or full snapshot from the same device cannot be assumed to return those records.
+- **Client version field:** the analyzed APK sends `Version=703`, while the integration currently sends `611`. The public server's `SyncRequest`/`RequestBase` model does not declare a `Version` property, and the sync controller does not use such a field for version negotiation. The difference alone does not demonstrate a wire-protocol change. Keep the distinction between app/client build version and the actual synchronization schema; validate any undocumented gateway-side behavior before changing it.
+- **Reference types:** the public server enum still maps `RackItem=112` and `Order=113`. The current `Order` model also exposes fields beyond the minimal stock movement (`ve`, `up`, `cy`, `oc`, `ap`, `sk`, `wn`, `pu`); their omission/default behavior must be established from the APK's actual serialized Order before writing.
+- **Self-filtering/readback:** do not assume a same-Device resynchronization returns submitted objects. First test whether a follow-up read-only sync with a different `Device` can retrieve them; if the authentication/signature service rejects that identity, use a rigorously tested local commit/reconciliation strategy instead.
 - **Ambiguous network outcomes:** a timeout can occur after PLOUD has saved an object but before Home Assistant receives the response. Blind retries with newly generated Order IDs could create duplicate consumption records. The implementation needs a stable operation identifier and a proven idempotent retry/reconciliation strategy.
 - **Atomic local state:** do not publish or persist a partially applied consumption. The Order and optional RackItem update must be committed together, with the coordinator's cursor and stock aggregates kept consistent.
 - **Concurrency:** serialize a consumption against synchronization and other consumption actions for the same config entry. Validate the wine and position against the latest committed cellar snapshot.
@@ -65,11 +76,12 @@ The following are release blockers, not optional refinements:
 ## Implementation sequence
 
 1. Complete protocol-level tests for Order and RackItem serialization and server acceptance.
-2. Add a dedicated write method without changing the existing read-only synchronization behavior.
-3. Add a coordinator operation that serializes the action, handles the server acknowledgement, locally commits the exact submitted objects and persists the resulting cellar atomically.
-4. Expose a Home Assistant service for consuming one bottle, with explicit config-entry and wine selection and an optional RackItem identifier.
-5. Add tests for successful consumption, empty positions, missing wines, ambiguous positions, incomplete Orders history, concurrent sync, server rejection, timeout-after-commit and duplicate prevention.
-6. Keep the action undocumented as available until the full CI matrix and protocol tests pass.
+2. Validate the secondary-Device readback strategy, including external authentication and signature verification.
+3. Add a dedicated write method without changing the existing read-only synchronization behavior.
+4. Add a coordinator operation that serializes the action, handles the server acknowledgement, performs the validated readback, and persists the resulting cellar atomically. Use a local commit/reconciliation fallback only if the readback strategy proves unavailable.
+5. Expose a Home Assistant service for consuming one bottle, with explicit config-entry and wine selection and an optional RackItem identifier. If several physical RackItems contain the wine and none is supplied, reject the request with the matching locations so the caller can choose; do not select one automatically. If no physical RackItem is associated with the stock, allow an Order-only consumption.
+6. Add tests for successful consumption, empty positions, missing wines, ambiguous positions, unlocated stock, incomplete Orders history, concurrent sync, server rejection, timeout-after-commit and duplicate prevention.
+7. Keep the action undocumented as available until the full CI matrix and protocol tests pass.
 
 ## Source references
 
